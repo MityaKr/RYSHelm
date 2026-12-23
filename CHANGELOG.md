@@ -1,5 +1,10 @@
 # RYSHelm: история версий
 
+## 0.2.17 (24.12.2026)
+
+- Окно правил закрывается клавишей инвентаря (E), как и клавишей Esc: правила при этом не приняты, напоминание остаётся. В окне «Сервер» E сначала закрывает раскрытый список, окно наказания или меню игрока, а потом само окно. Нужно ядро RYSCore 1.29.0.
+- EN: The inventory key (E) now closes the rules window, just like Esc: the rules stay unaccepted and the reminder remains. In the Server window E first closes an open list, the punish window or a player's menu, then the window. Requires RYSCore 1.29.0.
+
 ## 0.2.16 (02.12.2026)
 
 - Ядро RYSCore больше не вложено в jar мода: теперь это отдельный обязательный мод-библиотека. Положите jar RYSCore (1.18.0 или новее) в `mods` рядом с модом; без него NeoForge при запуске сообщит, что не хватает RYSCore. Больше ничего не менялось.

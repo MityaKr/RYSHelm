@@ -19,8 +19,8 @@ import works.repka.ryscore.theme.ThemeManager;
 import works.repka.ryscore.ui.Draw;
 import works.repka.ryscore.ui.Field;
 import works.repka.ryscore.ui.Icons;
+import works.repka.ryscore.ui.KeyedScreen;
 import works.repka.ryscore.ui.Kit;
-import works.repka.ryscore.ui.ScaledScreen;
 import works.repka.ryscore.ui.Scroller;
 import works.repka.ryscore.ui.Type.Weight;
 import works.repka.ryshelm.data.JournalLine;
@@ -32,7 +32,7 @@ import works.repka.ryshelm.logic.Term;
  * видит карточку игрока и окно наказания, игрок только кто в сети, запрос, жалобу и правила. Окно рисуется целиком каждый
  * кадр и складывает нажимаемые места в {@link Kit.Hits}; данные приходят с сервера ({@link View}).
  */
-public final class ServerScreen extends ScaledScreen {
+public final class ServerScreen extends KeyedScreen {
     enum Tab {
         PLAYERS("players"), RULES("rules"), REPORTS("reports"), JOURNAL("journal"), ROLES("roles"), SETTINGS("settings");
 
@@ -1523,7 +1523,7 @@ public final class ServerScreen extends ScaledScreen {
     // ---- ввод ----
 
     @Override
-    protected boolean onClick(double x, double y, int button) {
+    protected boolean onPress(double x, double y, int button) {
         if (punishKind == null && menuFor != null && !hits.click(x, y, button)) {
             menuFor = null;
             return true;
@@ -1531,7 +1531,7 @@ public final class ServerScreen extends ScaledScreen {
         if (hits.click(x, y, button)) return true;
         for (Kit.Dropdown d : new Kit.Dropdown[] {sortDd, ruleDd, daysDd, keepDd, addModDd}) d.close();
         reports.closeDropdowns();
-        boolean used = super.onClick(x, y, button);
+        boolean used = super.onPress(x, y, button);
         if (!used) {
             setFocused(null);
             for (Field f : fields) f.setFocused(false);
@@ -1562,7 +1562,13 @@ public final class ServerScreen extends ScaledScreen {
     }
 
     @Override
-    public boolean keyPressed(int key, int scan, int mods) {
+    protected boolean typing() {
+        for (Field f : fields) if (f.isFocused() && f.isVisible()) return true;
+        return false;
+    }
+
+    @Override
+    protected boolean onKey(int key, int scan, int mods) {
         for (Kit.Dropdown d : new Kit.Dropdown[] {sortDd, ruleDd, daysDd, keepDd, addModDd}) if (d.keyPressed(key)) return true;
         if (reports.keyPressed(key)) return true;
         for (Field f : fields) {
@@ -1604,15 +1610,15 @@ public final class ServerScreen extends ScaledScreen {
             search.setFocused(true);
             return true;
         }
-        if (ClientEntry.OPEN.matches(key, scan) || Minecraft.getInstance().options.keyInventory.matches(key, scan)) {
+        if (ClientEntry.OPEN.matches(key, scan)) {
             onClose();
             return true;
         }
-        return super.keyPressed(key, scan, mods);
+        return super.onKey(key, scan, mods);
     }
 
     @Override
-    public boolean charTyped(char c, int mods) {
+    protected boolean onChar(char c, int mods) {
         for (Field f : fields) {
             if (f.isFocused() && f.isVisible()) {
                 boolean r = f.charTyped(c, mods);
@@ -1620,6 +1626,6 @@ public final class ServerScreen extends ScaledScreen {
                 return r;
             }
         }
-        return super.charTyped(c, mods);
+        return super.onChar(c, mods);
     }
 }

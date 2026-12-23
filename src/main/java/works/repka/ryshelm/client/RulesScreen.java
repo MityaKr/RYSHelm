@@ -11,16 +11,16 @@ import works.repka.ryscore.theme.Theme;
 import works.repka.ryscore.theme.ThemeManager;
 import works.repka.ryscore.ui.Draw;
 import works.repka.ryscore.ui.Icons;
+import works.repka.ryscore.ui.KeyedScreen;
 import works.repka.ryscore.ui.Kit;
 import works.repka.ryscore.ui.Notice;
-import works.repka.ryscore.ui.ScaledScreen;
 import works.repka.ryscore.ui.Type.Weight;
 
 /**
  * Правила при входе (план 5.7, макет 13): окно поверх мира при первом входе и после правки правил. «Я прочитал правила и
  * согласен», «Принимаю», «Выйти с сервера». Закрыл окно: уведомление «Примите правила сервера», клик его откроет.
  */
-public final class RulesScreen extends ScaledScreen {
+public final class RulesScreen extends KeyedScreen {
     private static final int W = 320;
     private final Kit.Hits hits = new Kit.Hits();
     private boolean agreed;
@@ -123,7 +123,7 @@ public final class RulesScreen extends ScaledScreen {
     }
 
     @Override
-    protected boolean onClick(double x, double y, int button) {
-        return hits.click(x, y, button) || super.onClick(x, y, button);
+    protected boolean onPress(double x, double y, int button) {
+        return hits.click(x, y, button) || super.onPress(x, y, button);
     }
 }
