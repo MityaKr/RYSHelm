@@ -117,6 +117,11 @@ final class Ui {
         });
     }
 
+    /** Ширина, при которой подпись {@link #button} встаёт без многоточия. */
+    static float buttonNeed(String label, boolean icon) {
+        return Draw.labelWidth(label, 12, Weight.MEDIUM) + 6 + (icon ? 9 : 0);
+    }
+
     /** Главная янтарная кнопка со значком (макет 08, «К игроку»). */
     static void primary(GuiGraphics g, Theme t, Kit.Hits hits, int x, int y, int w, int h, @Nullable Icons.Shape icon, String label, int mx, int my, @Nullable Runnable action) {
         boolean hot = action != null && Kit.over(mx, my, x, y, w, h);

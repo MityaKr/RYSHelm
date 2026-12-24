@@ -187,9 +187,12 @@ final class ReportsPane {
         int colW = (w - 8) / 2 - 2, rx = x + colW + 10;
         // где это было: тайлы карты, если RYSMap их даёт
         Ui.caps(g, t, tr("ui.report.where"), x, y + 4);
-        Ui.right(g, tr("ui.report.at", Words.time(d.getLong("t"))), x + colW, y + 4, 11, Weight.REGULAR, t.c("text.muted"));
         int my = y + 10, mh = 82;
         CompoundTag tp = d.contains("targetPos") ? d.getCompound("targetPos") : null, fp = d.contains("fromPos") ? d.getCompound("fromPos") : null;
+        // измерение стоит в заголовке, а не на карте: там его закрывали головы игроков
+        String at = tr("ui.report.at", Words.time(d.getLong("t"))), dimName = tp == null ? "" : Words.dim(tp.getString("dim"));
+        float dimRoom = colW - Ui.capsWidth(tr("ui.report.where")) - 8 - Draw.labelWidth(" · " + at, 11, Weight.REGULAR);
+        Ui.right(g, dimName.isEmpty() ? at : Draw.ellipsize(dimName, dimRoom, 11, Weight.REGULAR) + " · " + at, x + colW, y + 4, 11, Weight.REGULAR, t.c("text.muted"));
         Draw.roundBox(g, x, my, colW, mh, 5f, t.c("map.bg"), t.c("panel.border"));
         if (tp != null) {
             ResourceLocation dim = ResourceLocation.tryParse(tp.getString("dim"));
@@ -202,8 +205,7 @@ final class ReportsPane {
                 ppb = Math.max(0.25, Math.min(2.0, (colW - 30) / Math.max(1, span)));
             }
             Draw.scissor(g, x + 1, my + 1, x + colW - 1, my + mh - 1);
-            boolean tiles = dim != null && MapApi.get().drawTiles(g, ResourceKey.create(Registries.DIMENSION, dim), cx, cz, ppb, x + 1, my + 1, colW - 2, mh - 2);
-            if (!tiles) Draw.label(g, Words.dim(tp.getString("dim")), x + 6, my + 8, 11.5f, Weight.REGULAR, t.c("text.muted"));
+            if (dim != null) MapApi.get().drawTiles(g, ResourceKey.create(Registries.DIMENSION, dim), cx, cz, ppb, x + 1, my + 1, colW - 2, mh - 2);
             pin(g, d.getUUID("fromId"), fp, tp.getString("dim"), cx, cz, ppb, x, my, colW, mh);
             pin(g, target, tp, tp.getString("dim"), cx, cz, ppb, x, my, colW, mh);
             g.disableScissor();

@@ -14,7 +14,7 @@ final class Words {
     private static final DateTimeFormatter DM = DateTimeFormatter.ofPattern("dd.MM").withZone(ZONE);
     private Words() {}
 
-    /** «Верхний мир», «Нижний мир», «Край», иначе имя без пространства с заглавной. */
+    /** «Верхний мир», «Незер», «Энд», иначе имя без пространства с заглавной. */
     static String dim(String id) {
         return switch (id) {
             case "minecraft:overworld" -> Tr.tr("dim.overworld");

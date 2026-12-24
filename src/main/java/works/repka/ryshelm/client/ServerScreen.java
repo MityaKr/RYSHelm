@@ -25,6 +25,7 @@ import works.repka.ryscore.ui.Scroller;
 import works.repka.ryscore.ui.Type.Weight;
 import works.repka.ryshelm.data.JournalLine;
 import works.repka.ryshelm.logic.Kind;
+import works.repka.ryshelm.logic.RowWidths;
 import works.repka.ryshelm.logic.Term;
 
 /**
@@ -835,33 +836,46 @@ public final class ServerScreen extends KeyedScreen {
         else if (self) Ui.primary(g, t, hits, x, y, w, 20, Icons.Shape.USER, tr("ui.card.self"), mx, my, null);
         else Ui.primary(g, t, hits, x, y, w, 20, Icons.Shape.TELEPORT, tr("ui.card.go_seen"), mx, my, c.contains("dim") && HelmClient.can("ryshelm.tp") ? () -> HelmClient.onTarget("tplast", id) : null);
         y += 24;
-        int bw = (w - 6) / 3, bh = 14;
+        int bh = 14;
+        // колонки по подписям, одни на оба ряда: «Эндер-сундук» и «Предупредить» длиннее соседей
+        int[] cw = RowWidths.split(w, 3, buttonNeed(true, "ui.players.summon", "ui.card.inventory"), buttonNeed(true, "ui.card.spectate", "ui.card.ender"),
+            buttonNeed(true, "ui.card.freeze", "ui.card.unfreeze", "ui.card.note"));
+        int c2 = x + cw[0] + 3, c3 = c2 + cw[1] + 3;
         boolean target = online && !self;
-        Ui.button(g, t, hits, x, y, bw, bh, Icons.Shape.USERS, tr("ui.players.summon"), false, mx, my, target && HelmClient.can("ryshelm.tp") ? () -> HelmClient.onTarget("tphere", id) : null);
-        Ui.button(g, t, hits, x + bw + 3, y, bw, bh, Icons.Shape.EYE, tr("ui.card.spectate"), false, mx, my, target && HelmClient.can("ryshelm.spectate") ? () -> HelmClient.onTarget("spectate", id) : null);
+        Ui.button(g, t, hits, x, y, cw[0], bh, Icons.Shape.USERS, tr("ui.players.summon"), false, mx, my, target && HelmClient.can("ryshelm.tp") ? () -> HelmClient.onTarget("tphere", id) : null);
+        Ui.button(g, t, hits, c2, y, cw[1], bh, Icons.Shape.EYE, tr("ui.card.spectate"), false, mx, my, target && HelmClient.can("ryshelm.spectate") ? () -> HelmClient.onTarget("spectate", id) : null);
         boolean frozen = c.getBoolean("frozen");
-        Ui.button(g, t, hits, x + 2 * (bw + 3), y, bw, bh, Icons.Shape.SNOW, frozen ? tr("ui.card.unfreeze") : tr("ui.card.freeze"), false, mx, my, target && HelmClient.can("ryshelm.freeze") ? () -> HelmClient.onTarget("freeze", id) : null);
+        Ui.button(g, t, hits, c3, y, cw[2], bh, Icons.Shape.SNOW, frozen ? tr("ui.card.unfreeze") : tr("ui.card.freeze"), false, mx, my, target && HelmClient.can("ryshelm.freeze") ? () -> HelmClient.onTarget("freeze", id) : null);
         y += bh + 3;
-        Ui.button(g, t, hits, x, y, bw, bh, Icons.Shape.CHEST, tr("ui.card.inventory"), false, mx, my, target && HelmClient.can("ryshelm.invsee") ? () -> HelmClient.onTarget("invsee", id) : null);
-        Ui.button(g, t, hits, x + bw + 3, y, bw, bh, Icons.Shape.CHEST, tr("ui.card.ender"), false, mx, my, target && HelmClient.can("ryshelm.enderchest.other") ? () -> HelmClient.onTarget("ender", id) : null);
-        Ui.button(g, t, hits, x + 2 * (bw + 3), y, bw, bh, Icons.Shape.NOTE, tr("ui.card.note"), false, mx, my, HelmClient.can("ryshelm.note") ? () -> {
+        Ui.button(g, t, hits, x, y, cw[0], bh, Icons.Shape.CHEST, tr("ui.card.inventory"), false, mx, my, target && HelmClient.can("ryshelm.invsee") ? () -> HelmClient.onTarget("invsee", id) : null);
+        Ui.button(g, t, hits, c2, y, cw[1], bh, Icons.Shape.CHEST, tr("ui.card.ender"), false, mx, my, target && HelmClient.can("ryshelm.enderchest.other") ? () -> HelmClient.onTarget("ender", id) : null);
+        Ui.button(g, t, hits, c3, y, cw[2], bh, Icons.Shape.NOTE, tr("ui.card.note"), false, mx, my, HelmClient.can("ryshelm.note") ? () -> {
             noteOpen = true;
             setFocused(noteBox);
             noteBox.setFocused(true);
         } : null);
         y += bh + 3;
-        int qw = (w - 9) / 4;
+        int[] pw = RowWidths.split(w, 3, buttonNeed(false, "ui.punish.warn"), buttonNeed(false, "ui.punish.mute", "ui.card.unmute"),
+            buttonNeed(false, "ui.punish.kick"), buttonNeed(false, "ui.card.ban", "ui.card.unban"));
+        int p2 = x + pw[0] + 3, p3 = p2 + pw[1] + 3, p4 = p3 + pw[2] + 3;
         boolean muted = c.contains("mute"), banned = c.contains("ban");
-        Ui.button(g, t, hits, x, y, qw, bh, null, tr("ui.punish.warn"), false, mx, my, !self && HelmClient.can("ryshelm.warn") ? () -> openPunish(Kind.WARN, id, name) : null);
-        Ui.button(g, t, hits, x + qw + 3, y, qw, bh, null, muted ? tr("ui.card.unmute") : tr("ui.punish.mute"), false, mx, my, !self && HelmClient.can("ryshelm.mute") ? () -> {
+        Ui.button(g, t, hits, x, y, pw[0], bh, null, tr("ui.punish.warn"), false, mx, my, !self && HelmClient.can("ryshelm.warn") ? () -> openPunish(Kind.WARN, id, name) : null);
+        Ui.button(g, t, hits, p2, y, pw[1], bh, null, muted ? tr("ui.card.unmute") : tr("ui.punish.mute"), false, mx, my, !self && HelmClient.can("ryshelm.mute") ? () -> {
             if (muted) revoke(c.getLong("mute"));
             else openPunish(Kind.MUTE, id, name);
         } : null);
-        Ui.button(g, t, hits, x + 2 * (qw + 3), y, qw, bh, null, tr("ui.punish.kick"), false, mx, my, target && HelmClient.can("ryshelm.kick") ? () -> openPunish(Kind.KICK, id, name) : null);
-        Ui.button(g, t, hits, x + 3 * (qw + 3), y, qw, bh, null, banned ? tr("ui.card.unban") : tr("ui.card.ban"), true, mx, my, !self && HelmClient.can("ryshelm.ban.temp") ? () -> {
+        Ui.button(g, t, hits, p3, y, pw[2], bh, null, tr("ui.punish.kick"), false, mx, my, target && HelmClient.can("ryshelm.kick") ? () -> openPunish(Kind.KICK, id, name) : null);
+        Ui.button(g, t, hits, p4, y, pw[3], bh, null, banned ? tr("ui.card.unban") : tr("ui.card.ban"), true, mx, my, !self && HelmClient.can("ryshelm.ban.temp") ? () -> {
             if (banned) revoke(c.getLong("ban"));
             else openPunish(Kind.BAN, id, name);
         } : null);
+    }
+
+    /** Сколько места просит кнопка ряда: по самой длинной из подписей, чтобы «Бан» и «Снять бан» не двигали соседей. */
+    private static float buttonNeed(boolean icon, String... keys) {
+        float need = 0;
+        for (String key : keys) need = Math.max(need, Ui.buttonNeed(tr(key), icon));
+        return need;
     }
 
     private static int speedStep;
