@@ -1,5 +1,24 @@
 # RYSHelm: история версий
 
+## 0.2.20 (24.12.2026)
+
+- `/report` ищет игрока среди тех, кто в сети или уже заходил, и больше не задерживает сервер на незнакомом нике.
+- Модератор не может заменить чужое наказание более коротким и снять бан, данный командой игры. Продлить чужое и поменять своё можно, как раньше, но снять продлённое чужое может только оператор.
+- Чужой инвентарь: Shift кладёт вещи только в рюкзак и панель. Нет места, вещь остаётся у тебя. Свой инвентарь через это окно не открывается.
+- «Заморозить» и «Позвать» не действуют на равных и старших по роли, разморозить себя нельзя.
+- После остановки сервера «где видели», «был в сети» и «наиграно» верны и у тех, кто был в игре.
+- В шапке окна «Сервер» больше нет шестерёнки, которая открывала не настройки. «Клавиши и колесо» теперь первой строкой во вкладке «Настройки», а у всех игроков, как и раньше, на панели кнопок в инвентаре и в колесе.
+- Жалоба: у выбора пункта правил одна кнопка во всю ширину и одна стрелка.
+- Журнал: значок больше не закрывает подсказку в поле «Игрок или модератор».
+- EN: `/report` looks for the player among those online or seen before, and an unknown name no longer makes the server wait.
+- EN: A moderator can't replace someone else's punishment with a shorter one or lift a ban given by the game's command. Extending it and changing your own still works, but only an operator can lift someone else's punishment you extended.
+- EN: Another player's inventory: Shift puts items only into the backpack and hotbar. With no room the item stays with you. Your own inventory does not open in this window.
+- EN: "Freeze" and "Summon" don't work on staff of the same or a higher role, and you can't unfreeze yourself.
+- EN: After a server stop "last seen", the last place and the play time are right for those who were online too.
+- EN: The "Server" window no longer has a gear in its header that opened something other than settings. "Keys and wheel" is now the first line of the "Settings" tab, and everyone still has it on the button panel in the inventory and in the wheel.
+- EN: Reports: picking a rule is one full-width button with one arrow.
+- EN: Journal: the icon no longer covers the hint in the "Player or moderator" field.
+
 ## 0.2.19 (24.12.2026)
 
 - Тексты на «ты», как во всей семье. На «вы» говорят только окно правил при входе и экран бана.

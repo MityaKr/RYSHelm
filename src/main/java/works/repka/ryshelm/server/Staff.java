@@ -60,6 +60,7 @@ public final class Staff {
 
     /** «Позвать к себе» без запроса (план 5.3). */
     public static @Nullable String tphere(ServerPlayer mod, ServerPlayer target) {
+        if (!Punish.outranks(mod.server, mod, target.getUUID())) return Texts.t(mod, "msg.staff_only_op");
         TravelApi.Result r = TravelApi.get().teleport(target, TravelApi.Trip.to(TravelApi.Spot.of(mod)).reason(TravelApi.Reason.STAFF)
             .label(Component.literal(mod.getGameProfile().getName())).skipCooldown().skipWarmup().skipClaims().build());
         if (r.status() == TravelApi.Status.DENIED) return r.message().getString();
@@ -205,7 +206,13 @@ public final class Staff {
         return FROZEN.containsKey(id);
     }
 
-    /** Заморозить или разморозить. */
+    /** Почему нельзя заморозить или разморозить: себя, равного или старшего по роли. Null, если можно. */
+    static @Nullable String cannotFreeze(ServerPlayer mod, ServerPlayer target) {
+        if (mod == target) return Texts.t(mod, "msg.freeze.self");
+        return Punish.outranks(mod.server, mod, target.getUUID()) ? null : Texts.t(mod, "msg.staff_only_op");
+    }
+
+    /** Заморозить или разморозить; можно ли, решает {@link #cannotFreeze}. */
     public static String freeze(ServerPlayer mod, ServerPlayer target) {
         String name = target.getGameProfile().getName();
         if (FROZEN.remove(target.getUUID()) != null) {
@@ -238,11 +245,14 @@ public final class Staff {
 
     // ---- инвентарь, сундук Края, корзина ----
 
-    public static void invsee(ServerPlayer mod, ServerPlayer target) {
+    public static @Nullable String invsee(ServerPlayer mod, ServerPlayer target) {
+        // в своём инвентаре одна стопка видна в двух слотах, и перенос с Shift её удваивает
+        if (mod == target) return Texts.t(mod, "msg.invsee.self");
         boolean edit = HelmPerms.INVSEE_EDIT.test(mod);
         mod.openMenu(new SimpleMenuProvider((id, inv, p) -> Peek.inventory(id, inv, target, edit),
             Texts.c(mod, edit ? "msg.menu.inventory" : "msg.menu.inventory.view", target.getGameProfile().getName())));
         Helm.log(edit ? "invsee_edit" : "invsee", mod, target.getUUID(), target.getGameProfile().getName(), Said.NONE, Said.of(edit ? "log.could_edit" : "log.view_only"));
+        return null;
     }
 
     /** Свой сундук Края всем, чужой модератору (смотреть) и оператору (менять). */

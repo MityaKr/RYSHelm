@@ -168,6 +168,8 @@ public final class Helm {
 
     public static void stop() {
         if (server == null) return;
+        // игра выводит игроков уже после остановки мода: их место и время пишутся здесь
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) seen(p);
         save();
         if (journal != null) {
             try {
@@ -469,12 +471,17 @@ public final class Helm {
         return !j.query(e -> "join_banned".equals(e.type) && id.equals(e.p) && e.n.endsWith(tag), 1).isEmpty();
     }
 
-    public static void logout(ServerPlayer p) {
+    /** Игрок уходит: когда видели, сколько наиграл, где стоял. */
+    private static void seen(ServerPlayer p) {
         HelmData.PlayerInfo info = data.player(p.getUUID(), p.getGameProfile().getName());
         info.lastSeen = System.currentTimeMillis();
         info.played = played(p);
         info.lastPos = spot(p);
         dirtyPlayers();
+    }
+
+    public static void logout(ServerPlayer p) {
+        seen(p);
         Staff.logout(p);
         Chat.logout(p);
         Afk.logout(p);

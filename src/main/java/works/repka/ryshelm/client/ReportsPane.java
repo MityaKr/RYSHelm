@@ -62,7 +62,7 @@ final class ReportsPane {
         Ui.caps(g, t, tr("ui.report.rule"), x, y + 3);
         y += 10;
         String label = formRule > 0 ? formRule + ". " + ServerScreen.ruleTitle(formRule) : tr("ui.report.rule.pick");
-        fullDropdown(g, formRuleDd, x, y, w, label, formRule > 0);
+        Ui.dropdown(g, t, s.hits, formRuleDd, x, y, w, label, formRule > 0, s.mx, s.my);
         y += 23;
         Ui.caps(g, t, tr("ui.hint.what"), x, y + 3);
         y += 10;
@@ -86,14 +86,6 @@ final class ReportsPane {
         HelmClient.action("report", a);
         formTarget = null;
         s.reportText.setValue("");
-    }
-
-    private void fullDropdown(GuiGraphics g, Kit.Dropdown d, int x, int y, int w, String label, boolean on) {
-        var t = s.t;
-        Kit.dropdown(g, t, s.hits, d, x, y, w, label, on, s.mx, s.my);
-        Draw.roundBorder(g, x, y, w, Kit.DROP_H, 4f, on || d.open ? t.c("text.secondary") : t.c("panel.border"));
-        Icons.draw(g, Icons.Shape.CHEVRON_DOWN, x + w - 10.5f, y + 3.75f, 6.5f, t.c("text.secondary"));
-        s.hits.add(x, y, w, Kit.DROP_H, b -> d.open = !d.open);
     }
 
     // ---- вкладка модератора (макет 10) ----

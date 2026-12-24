@@ -50,6 +50,9 @@ neoForge {
         dedicated {
             type = 'gameTestServer'
             gameDirectory = project.file('run-server')
+            // GameTest мода: server.HelmGameTests (runDedicated)
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            jvmArguments.add '-Xmx2G'
         }
         // Сервер и два клиента: сценарий DuoTest (жалоба, правила при входе, заморозка). Запуск tools/duo.sh
         duoServer {

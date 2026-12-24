@@ -251,7 +251,7 @@ public final class ServerScreen extends KeyedScreen {
             tabs.add(new Kit.Tab(x.label(), count > 0 ? count : -1, tab == x, () -> switchTab(x)));
         }
         // вкладки встают сразу за именем сервера, как в окне карты; имя берёт столько, сколько оставляют вкладки
-        int nameX = px + 27, tabsEnd = px + 420;
+        int nameX = px + 27, tabsEnd = px + 441;
         float nameRoom = Math.max(30, Math.min(130, tabsEnd - nameX - 9 - tabsWidth(tabs)));
         String shown = Draw.ellipsize(name, nameRoom, 15, Weight.DISPLAY);
         float nameW = Draw.labelWidth(shown, 15, Weight.DISPLAY);
@@ -259,14 +259,8 @@ public final class ServerScreen extends KeyedScreen {
         if (!shown.equals(name) && Kit.over(mx, my, nameX, py + 7, (int) nameW + 1, 15)) tooltip = List.of(name);
         int tabsX = (int) Math.ceil(nameX + nameW + 9);
         Kit.tabs(g, t, hits, tabsX, py, HEAD, tabsEnd - tabsX, tabs, mx, my);
-        // поиск, шестерёнка клавиш, закрыть
-        if (Ui.search(g, t, search, px + 425, py + 6, 125, 16, mx, my)) tooltip = List.of(tr("ui.hint.search"));
-        int gx = px + 554;
-        boolean hot = Kit.over(mx, my, gx, py + 6, 17, 17);
-        Kit.iconButton(g, t, gx, py + 6, 17, hot);
-        Icons.draw(g, Icons.Shape.GEAR, gx + 4.5f, py + 10.5f, 8, hot ? t.c("accent") : t.c("button.fg"));
-        hits.add(gx, py + 6, 17, 17, b -> Actions.openKeys(this));
-        if (hot) tooltip = List.of(tr("ui.keys"));
+        // поиск, закрыть; шестерёнки нет (24.12): настройки тут вкладкой, «Клавиши» строкой в ней, а у всех ещё плиткой панели семьи и в колесе
+        if (Ui.search(g, t, search, px + 446, py + 6, 125, 16, mx, my)) tooltip = List.of(tr("ui.hint.search"));
         Kit.close(g, t, hits, px + 575, py + 5, mx, my, this::onClose);
     }
 
@@ -1125,7 +1119,6 @@ public final class ServerScreen extends KeyedScreen {
         int sx = px + 444, sw = W - 444 - 10;
         Ui.caps(g, t, tr("ui.journal.filter"), sx, top + 13);
         Ui.input(g, t, who, sx, top + 22, sw, 16, mx, my);
-        if (who.getValue().isEmpty() && !who.isFocused()) Icons.draw(g, Icons.Shape.USER, sx + 4, top + 27, 6, t.c("text.muted"));
         Draw.label(g, tr("ui.journal.period"), sx, top + 53, 13, Weight.MEDIUM, t.c("text.primary"));
         String days = journalDays == 0 ? tr("ui.all_time") : n("term.days", journalDays);
         Kit.dropdown(g, t, hits, daysDd, sx + sw - 65, top + 46, 65, days, journalDays != 7, mx, my);
@@ -1351,6 +1344,10 @@ public final class ServerScreen extends KeyedScreen {
         hits.clip(top, bottom);
         Draw.scissor(g, px + 1, top, px + SPLIT - 1, bottom);
         int y = top + 8 - scroll;
+        // клавиши у каждого свои, остальное ниже на весь сервер
+        Draw.label(g, tr("ui.keys"), x, y + 8, 13, Weight.MEDIUM, t.c("text.primary"));
+        Kit.button(g, t, hits, x + w - 54, y, 54, 16, tr("ui.open"), false, mx, my, () -> Actions.openKeys(this));
+        y += 28;
         Ui.caps(g, t, tr("ui.set.public"), x, y + 3);
         y += 12;
         y = toggleRow(g, x, y, w, tr("ui.set.rules"), tr("ui.set.rules.sub", s.getString("rulesFile"), n("ui.set.rules.items", s.getInt("rulesCount"))),

@@ -117,6 +117,32 @@ final class Ui {
         });
     }
 
+    /**
+     * Кнопка выпадающего списка ровно во всю ширину {@code w}, вид как у {@link Kit#dropdown}: у ядра кнопка шириной по
+     * подписи. Где раскрыть список, знает только сама {@link Kit#dropdown}, поэтому она зовётся с заведомо длинной
+     * подписью (ширина выходит {@code w}) и рисует за краем экрана, а видимая кнопка рисуется здесь.
+     */
+    static void dropdown(GuiGraphics g, Theme t, Kit.Hits hits, Kit.Dropdown d, int x, int y, int w, String label, boolean on, int mx, int my) {
+        g.pose().pushPose();
+        g.pose().translate(-10000f, 0f, 0f);
+        Kit.dropdown(g, t, new Kit.Hits(), d, x, y, w, "W".repeat(w), false, -10000, -10000);
+        g.pose().popPose();
+        int h = Kit.DROP_H;
+        boolean hot = Kit.over(mx, my, x, y, w, h), lit = on || d.open;
+        if (t.beveled()) {
+            t.button(g, x, y, w, h, hot, false);
+        } else {
+            if (hot) Draw.round(g, x, y, w, h, 4f, Draw.alpha(t.c("filter.active.bg"), 0.5f));
+            Draw.roundBorder(g, x, y, w, h, 4f, lit ? t.c("text.secondary") : hot ? t.c("text.muted") : t.c("panel.border"));
+        }
+        int fg = lit || hot ? t.c("text.primary") : t.c("text.secondary");
+        Draw.label(g, Draw.ellipsize(label, w - 19, 12.5f, Weight.REGULAR), x + 5.5f, y + h / 2f, 12.5f, Weight.REGULAR, fg);
+        Icons.draw(g, Icons.Shape.CHEVRON_DOWN, x + w - 10.5f, y + (h - 6.5f) / 2f, 6.5f, fg);
+        hits.add(x, y, w, h, b -> {
+            if (b == 0) d.open = !d.open;
+        });
+    }
+
     /** Ширина, при которой подпись {@link #button} встаёт без многоточия. */
     static float buttonNeed(String label, boolean icon) {
         return Draw.labelWidth(label, 12, Weight.MEDIUM) + 6 + (icon ? 9 : 0);

@@ -122,12 +122,13 @@ public final class Commands {
             result(c.getSource(), Staff.tpx(c.getSource().getPlayerOrException(), net.minecraft.commands.arguments.DimensionArgument.getDimension(c, "dimension").dimension().location().toString()), ""))));
         m.put("jump", () -> literal("jump").requires(s -> Helm.can(s, HelmPerms.CHEAT)).executes(c -> result(c.getSource(), Staff.jump(c.getSource().getPlayerOrException()), "")));
         m.put("back", () -> literal("back").requires(s -> Helm.can(s, HelmPerms.SPECTATE)).executes(c -> result(c.getSource(), Staff.unspectate(c.getSource().getPlayerOrException()), tx(c.getSource(), "msg.spectate.back"))));
-        m.put("freeze", () -> literal("freeze").requires(s -> Helm.can(s, HelmPerms.FREEZE)).then(argument("player", EntityArgument.player()).executes(c ->
-            ok(c.getSource(), Staff.freeze(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "player"))))));
-        m.put("invsee", () -> literal("invsee").requires(s -> Helm.can(s, HelmPerms.INVSEE)).then(argument("player", EntityArgument.player()).executes(c -> {
-            Staff.invsee(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "player"));
-            return 1;
+        m.put("freeze", () -> literal("freeze").requires(s -> Helm.can(s, HelmPerms.FREEZE)).then(argument("player", EntityArgument.player()).executes(c -> {
+            ServerPlayer mod = c.getSource().getPlayerOrException(), t = EntityArgument.getPlayer(c, "player");
+            String no = Staff.cannotFreeze(mod, t);
+            return no != null ? fail(c.getSource(), no) : ok(c.getSource(), Staff.freeze(mod, t));
         })));
+        m.put("invsee", () -> literal("invsee").requires(s -> Helm.can(s, HelmPerms.INVSEE)).then(argument("player", EntityArgument.player()).executes(c ->
+            result(c.getSource(), Staff.invsee(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "player")), ""))));
         m.put("enderchest", () -> literal("enderchest").requires(s -> Helm.can(s, HelmPerms.ENDER)).executes(c -> {
             ServerPlayer p = c.getSource().getPlayerOrException();
             Staff.enderChest(p, p);
@@ -248,9 +249,13 @@ public final class Commands {
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> report(String name) {
-        return literal(name).requires(s -> Helm.can(s, HelmPerms.REPORT)).then(argument("player", GameProfileArgument.gameProfile())
+        return literal(name).requires(s -> Helm.can(s, HelmPerms.REPORT)).then(argument("player", StringArgumentType.word())
+            // ник словом: GameProfileArgument незнакомый ник спрашивает у Mojang в главном потоке, а команда открыта всем
+            .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(c.getSource().getOnlinePlayerNames(), b))
             .then(argument("text", StringArgumentType.greedyString()).executes(c -> {
-                GameProfile gp = profile(c);
+                ServerPlayer from = c.getSource().getPlayerOrException();
+                java.util.UUID target = Reports.known(from.server, StringArgumentType.getString(c, "player"));
+                if (target == null) return fail(c.getSource(), tx(c.getSource(), "msg.no_player"));
                 String text = StringArgumentType.getString(c, "text");
                 int rule = 0;
                 java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(?:п\\.?|p\\.?)?\\s*(\\d{1,2})[.)]?\\s+(.*)$").matcher(text);
@@ -258,8 +263,7 @@ public final class Commands {
                     rule = Integer.parseInt(m.group(1));
                     text = m.group(2);
                 }
-                Helm.data().player(gp.getId(), gp.getName());
-                return result(c.getSource(), Reports.create(c.getSource().getPlayerOrException(), gp.getId(), rule, text), "");
+                return result(c.getSource(), Reports.create(from, target, rule, text), "");
             })));
     }
 

@@ -40,6 +40,14 @@ public final class Reports {
         };
     }
 
+    /** Игрок по нику: в сети или уже заходивший. Сеть не спрашивается. */
+    static @Nullable UUID known(MinecraftServer server, String name) {
+        ServerPlayer p = server.getPlayerList().getPlayerByName(name);
+        if (p != null) return p.getUUID();
+        HelmData.PlayerInfo info = Helm.data().byName(name);
+        return info == null ? null : info.id;
+    }
+
     public static @Nullable String create(ServerPlayer from, UUID target, int rule, String text) {
         MinecraftServer server = from.server;
         HelmData data = Helm.data();

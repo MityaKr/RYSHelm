@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -48,7 +49,17 @@ final class Peek {
 
         @Override
         public ItemStack quickMoveStack(Player player, int index) {
-            return edit ? super.quickMoveStack(player, index) : ItemStack.EMPTY;
+            if (!edit) return ItemStack.EMPTY;
+            int top = getRowCount() * 9;
+            if (used == top || index < top) return super.quickMoveStack(player, index);
+            // инвентарь игрока: с Shift только в рюкзак и панель, броня и рука чужое не примут, а в пустых хвостовых вещь пропала бы
+            Slot slot = slots.get(index);
+            if (!slot.hasItem()) return ItemStack.EMPTY;
+            ItemStack stack = slot.getItem(), was = stack.copy();
+            if (!moveItemStackTo(stack, 0, InventoryView.BAG, false)) return ItemStack.EMPTY;
+            if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+            else slot.setChanged();
+            return was;
         }
     }
 
@@ -110,7 +121,8 @@ final class Peek {
 
     /** Инвентарь игрока в 45 слотах: 27 рюкзака, 9 панели, 4 брони, вторая рука, 4 пустых. */
     private static final class InventoryView extends Live {
-        static final int USED = 41;
+        /** Слотов рюкзака и панели, дальше броня и вторая рука. */
+        static final int BAG = 36, USED = 41;
 
         InventoryView(ServerPlayer owner) {
             super(owner.getInventory(), owner);

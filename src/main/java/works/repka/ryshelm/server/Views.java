@@ -210,7 +210,7 @@ final class Views {
             h.putString("text", history(Texts.lang(viewer), x, true));
             h.putBoolean("active", x.active(now));
             h.putBoolean("revoked", x.revoked > 0);
-            h.putBoolean("canRevoke", x.active(now) && (Roles.atLeast(viewer, Roles.OPERATOR) || viewer.getUUID().equals(x.by)));
+            h.putBoolean("canRevoke", x.active(now) && (Roles.atLeast(viewer, Roles.OPERATOR) || viewer.getUUID().equals(x.by) && !Punish.overOthers(data, viewer.getUUID(), x, now)));
             history.add(h);
         }
         for (HelmData.Report r : data.reports) {

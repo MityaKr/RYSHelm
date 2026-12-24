@@ -98,8 +98,69 @@ public final class Punish {
         if (actor.getUUID().equals(target)) return Texts.t(actor, "msg.punish.self");
         boolean operator = Roles.atLeast(actor, Roles.OPERATOR);
         if (!node(kind, millis).test(actor)) return Texts.t(actor, "msg.no_perm", node(kind, millis).id());
-        if (!operator && Roles.rank(Roles.of(server, target)) >= Roles.rank(Roles.of(actor))) return Texts.t(actor, "msg.punish.staff");
-        return Helm.settings().caps().check(Texts.lang(actor), operator, HelmPerms.BAN.test(actor), kind, millis);
+        if (!outranks(server, actor, target)) return Texts.t(actor, "msg.punish.staff");
+        String cap = Helm.settings().caps().check(Texts.lang(actor), operator, HelmPerms.BAN.test(actor), kind, millis);
+        if (cap != null || operator || !kind.timed()) return cap;
+        long now = System.currentTimeMillis(), end = millis == Term.FOREVER ? 0 : now + millis;
+        if (softens(Helm.data(), actor.getUUID(), target, kind, end, now)) return Texts.t(actor, "msg.punish.stricter");
+        if (kind == Kind.BAN && !HelmPerms.BAN.test(actor)) {
+            UserBanListEntry game = foreign(server, target, Helm.data().active(target, kind, now));
+            if (game != null && softer(end, game.getExpires() == null ? 0 : game.getExpires().getTime())) return Texts.t(actor, "msg.punish.stricter");
+        }
+        return null;
+    }
+
+    /** Роль выше, чем у цели; оператор выше всех. */
+    static boolean outranks(MinecraftServer server, ServerPlayer actor, UUID target) {
+        return Roles.atLeast(actor, Roles.OPERATOR) || Roles.rank(Roles.of(server, target)) < Roles.rank(Roles.of(actor));
+    }
+
+    /** Новое наказание до {@code end} (0 навсегда) заменило бы чужое действующее более коротким: снять его выдающий не может. */
+    static boolean softens(HelmData data, UUID actor, UUID target, Kind kind, long end, long now) {
+        HelmData.Punishment old = data.active(target, kind, now);
+        if (old == null) return false;
+        if (!actor.equals(old.by) && softer(end, old.expires)) return true;
+        for (HelmData.Punishment p : replaced(data, old)) if (!actor.equals(p.by) && running(p, now) && softer(end, p.expires)) return true;
+        return false;
+    }
+
+    /** Действующее {@code p} дано поверх чужого, срок которого ещё не вышел: продлив чужое, выдавший его не снимает. */
+    static boolean overOthers(HelmData data, UUID actor, HelmData.Punishment p, long now) {
+        for (HelmData.Punishment x : replaced(data, p)) if (!actor.equals(x.by) && running(x, now)) return true;
+        return false;
+    }
+
+    private static boolean running(HelmData.Punishment p, long now) {
+        return p.expires == 0 || p.expires > now;
+    }
+
+    /** Наказания, которые {@code p} заменило по цепочке: {@link #give} снимает прежнее в тот же миг, когда даёт новое. */
+    private static java.util.List<HelmData.Punishment> replaced(HelmData data, HelmData.Punishment p) {
+        java.util.List<HelmData.Punishment> out = new java.util.ArrayList<>();
+        HelmData.Punishment cur = p;
+        for (int i = data.punishments.size() - 1; i >= 0; i--) {
+            HelmData.Punishment x = data.punishments.get(i);
+            if (x == cur || x.kind != p.kind || x.revoked == 0 || x.revoked != cur.created || !p.target.equals(x.target)) continue;
+            out.add(x);
+            cur = x;
+        }
+        return out;
+    }
+
+    /** Срок {@code end} кончается раньше, чем {@code old}; 0 навсегда. */
+    static boolean softer(long end, long old) {
+        return end != 0 && (old == 0 || end < old);
+    }
+
+    /** Бан в списке игры, который дан не нашим наказанием {@code ours}: командой игры или другим модом. Null, если такого нет. */
+    private static @Nullable UserBanListEntry foreign(MinecraftServer server, UUID target, @Nullable HelmData.Punishment ours) {
+        UserBanList bans = server.getPlayerList().getBans();
+        GameProfile gp = new GameProfile(target, Helm.data().name(target));
+        UserBanListEntry e = bans.isBanned(gp) ? bans.get(gp) : null;
+        if (e == null || ours == null) return e;
+        long end = e.getExpires() == null ? 0 : e.getExpires().getTime();
+        // в файле списка срок хранится до секунды
+        return (end == 0) == (ours.expires == 0) && Math.abs(end - ours.expires) < 1000 ? null : e;
     }
 
     /** «п. 3 · мат в общем чате» для журнала. */
@@ -149,6 +210,8 @@ public final class Punish {
         if (p == null) return Texts.t(actor, "msg.punish.no_such");
         if (!p.active(System.currentTimeMillis())) return Texts.t(actor, "msg.punish.inactive");
         if (actor != null && !Roles.atLeast(actor, Roles.OPERATOR) && !actor.getUUID().equals(p.by)) return Texts.t(actor, "msg.punish.revoke_who");
+        if (actor != null && !Roles.atLeast(actor, Roles.OPERATOR) && overOthers(Helm.data(), actor.getUUID(), p, System.currentTimeMillis())) return Texts.t(actor, "msg.punish.extended");
+        if (p.kind == Kind.BAN && actor != null && !HelmPerms.BAN.test(actor) && foreign(server, p.target, p) != null) return Texts.t(actor, "msg.punish.revoke_who");
         p.revoked = System.currentTimeMillis();
         p.revokedBy = actor == null ? Helm.CONSOLE : actor.getGameProfile().getName();
         Helm.dirty();
@@ -167,7 +230,7 @@ public final class Punish {
             if (kind == Kind.BAN) {
                 GameProfile gp = new GameProfile(target, Helm.data().name(target));
                 if (server.getPlayerList().getBans().isBanned(gp)) {
-                    if (actor != null && !HelmPerms.BAN_TEMP.test(actor)) return Texts.t(actor, "msg.punish.no_unban");
+                    if (actor != null && !HelmPerms.BAN.test(actor)) return Texts.t(actor, "msg.punish.no_unban");
                     server.getPlayerList().getBans().remove(gp);
                     Helm.log("unban", actor, target, gp.getName(), Said.NONE, Said.of("log.game_ban"));
                     return null;

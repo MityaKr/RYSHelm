@@ -88,11 +88,11 @@ public final class Requests {
                 case "tp_spot" -> need(p, HelmPerms.TP, () -> tpSpot(p, a));
                 case "spectate" -> need(p, HelmPerms.SPECTATE, () -> online(p, a, t -> Staff.spectate(p, t)));
                 case "spectate_return" -> Staff.unspectate(p);
-                case "freeze" -> need(p, HelmPerms.FREEZE, () -> online(p, a, t -> ok(p, Staff.freeze(p, t))));
-                case "invsee" -> need(p, HelmPerms.INVSEE, () -> online(p, a, t -> {
-                    Staff.invsee(p, t);
-                    return null;
+                case "freeze" -> need(p, HelmPerms.FREEZE, () -> online(p, a, t -> {
+                    String no = Staff.cannotFreeze(p, t);
+                    return no != null ? no : ok(p, Staff.freeze(p, t));
                 }));
+                case "invsee" -> need(p, HelmPerms.INVSEE, () -> online(p, a, t -> Staff.invsee(p, t)));
                 case "ender" -> {
                     if (!a.hasUUID("target") || a.getUUID("target").equals(p.getUUID())) yield need(p, HelmPerms.ENDER, () -> {
                         Staff.enderChest(p, p);

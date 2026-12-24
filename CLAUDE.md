@@ -49,6 +49,7 @@
 
 ```bash
 gradlew test                               # JUnit: сроки, лестница, потолки, правила, журнал, шаг admin, файлы перевода
+gradlew runDedicated                       # GameTest без окна: /report, баны, чужой инвентарь, роли, остановка сервера
 gradlew runAutotest                        # окно и логика в новом мире, снимки run/screenshots/helm_08..14
 gradlew runAutotest -Pautotest=migrate     # шаг admin на копии файлов FTB сервера RepYS
 sh tools/duo.sh                            # сервер и два клиента: правила, жалоба, заморозка, мут, наблюдение
