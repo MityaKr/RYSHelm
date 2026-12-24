@@ -29,7 +29,7 @@ class LadderTest {
         assertEquals(Kind.MUTE, h.after().kind());
     }
 
-    /** Макет 09: одно предупреждение три дня назад, следующий шаг заглушить на 1 ч, дальше бан на 1 день. */
+    /** Макет 09: одно предупреждение три дня назад, следующий шаг мут 1 ч, дальше бан 1 день. */
     @Test
     void mockup09() {
         Ladder l = Ladder.defaults();
@@ -39,8 +39,7 @@ class LadderTest {
         assertEquals(1, h.warnings());
         assertEquals(new Ladder.Step(Kind.MUTE, Term.HOUR), h.next());
         assertEquals(new Ladder.Step(Kind.BAN, Term.DAY), h.after());
-        assertEquals("У Grib_ok 1 предупреждение за 3 дня. Следующий шаг по правилам сервера: заглушить на 1 ч. Дальше по лестнице: бан на 1 день.",
-            l.describe("Grib_ok", past, NOW));
+        assertEquals("1 предупреждение за 3 дня · по правилам: мут 1 ч", l.describe(past, NOW));
     }
 
     @Test
@@ -63,8 +62,7 @@ class LadderTest {
         Ladder.Hint h = l.next(past, NOW);
         assertEquals(1, h.count());
         assertEquals(new Ladder.Step(Kind.MUTE, Term.HOUR), h.next());
-        assertEquals("У Grib_ok 1 предупреждение за 3 дня. Следующий шаг по правилам сервера: заглушить на 1 ч. Дальше по лестнице: бан на 1 день.",
-            l.describe("Grib_ok", past, NOW));
+        assertEquals("1 предупреждение за 3 дня · по правилам: мут 1 ч", l.describe(past, NOW));
     }
 
     /** Действующее наказание считается и вне окна: мут на 60 дней, выданный 40 дней назад. Предупреждение 40 дней назад нет. */
@@ -88,21 +86,19 @@ class LadderTest {
         Ladder.Hint h = l.next(past, NOW);
         assertEquals(new Ladder.Step(Kind.BAN, Term.FOREVER), h.next());
         assertNull(h.after());
-        assertEquals("У X 9 предупреждений за 1 день. Следующий шаг по правилам сервера: бан навсегда.", l.describe("X", past, NOW));
+        assertEquals("9 предупреждений за 1 день · по правилам: бан навсегда", l.describe(past, NOW));
     }
 
     @Test
     void mixedSummary() {
         Ladder l = Ladder.defaults();
         List<Ladder.Past> past = List.of(new Ladder.Past(Kind.WARN, NOW - 2 * Term.DAY, false), new Ladder.Past(Kind.MUTE, NOW - Term.DAY, false));
-        assertEquals("У X 1 предупреждение и 1 наказание за 2 дня. Следующий шаг по правилам сервера: бан на 1 день. Дальше по лестнице: бан на 7 дней.",
-            l.describe("X", past, NOW));
+        assertEquals("1 предупреждение и 1 наказание за 2 дня · по правилам: бан 1 день", l.describe(past, NOW));
     }
 
     @Test
     void cleanDescription() {
-        assertEquals("Наказаний за 30 дней нет. Первый шаг по правилам сервера: предупреждение. Дальше по лестнице: заглушить на 1 ч.",
-            Ladder.defaults().describe("X", List.of(), NOW));
+        assertEquals("наказаний за 30 дней нет · по правилам: предупреждение", Ladder.defaults().describe(List.of(), NOW));
     }
 
     @Test

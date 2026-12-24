@@ -7,9 +7,9 @@ import java.util.Locale;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Лестница наказаний сервера (план 5.4, окно наказания): шаги по порядку, по ним подсказка «Следующий шаг по правилам
- * сервера: заглушить на 1 ч. Дальше по лестнице: бан на 1 день». Шаг выбирается числом наказаний игрока за окно
- * (по умолчанию 30 дней); снятые наказания не считаются, последний шаг повторяется. Наказание со сроком (заглушить, бан)
+ * Лестница наказаний сервера (план 5.4, окно наказания): шаги по порядку, по ним строка «1 предупреждение за
+ * 3 дня · по правилам: мут 1 ч». Шаг выбирается числом наказаний игрока за окно
+ * (по умолчанию 30 дней); снятые наказания не считаются, последний шаг повторяется. Наказание со сроком (мут, бан)
  * считается, только пока действует: истёкший бан в счёт не идёт (решение 19.11, макет 09). Предупреждение и «выгнать»
  * срока не имеют и считаются в окне.
  *
@@ -126,26 +126,19 @@ public final class Ladder {
     }
 
     /**
-     * Текст подсказки макета 09: «У Grib_ok 1 предупреждение за 3 дня. Следующий шаг по правилам сервера: заглушить на 1 ч.
-     * Дальше по лестнице: бан на 1 день.» Без прошлых наказаний: «Наказаний за 30 дней нет. Первый шаг по правилам сервера:
-     * предупреждение.»
+     * Строка окна наказания: «1 предупреждение за 3 дня · по правилам: мут 1 ч», без прошлых наказаний «наказаний за
+     * 30 дней нет · по правилам: предупреждение».
      */
-    public String describe(String name, Collection<Past> history, long now) {
-        return describe(Lang.ru(), name, history, now);
+    public String describe(Collection<Past> history, long now) {
+        return describe(Lang.ru(), history, now);
     }
 
     /** То же на языке {@code lang}. */
-    public String describe(Lang lang, String name, Collection<Past> history, long now) {
+    public String describe(Lang lang, Collection<Past> history, long now) {
         Hint h = next(history, now);
-        StringBuilder b = new StringBuilder();
-        if (h.count() == 0) {
-            b.append(lang.t("ryshelm.ladder.none", lang.term(window), lang.step(h.next())));
-        } else {
-            long days = Math.max(1, (now - h.since() + Term.DAY - 1) / Term.DAY);
-            b.append(lang.t("ryshelm.ladder.had", name, summary(lang, h), lang.n("ryshelm.term.days", days), lang.step(h.next())));
-        }
-        if (h.after() != null) b.append(' ').append(lang.t("ryshelm.ladder.after", lang.step(h.after())));
-        return b.toString();
+        if (h.count() == 0) return lang.t("ryshelm.ladder.none", lang.term(window), lang.step(h.next()));
+        long days = Math.max(1, (now - h.since() + Term.DAY - 1) / Term.DAY);
+        return lang.t("ryshelm.ladder.had", summary(lang, h), lang.n("ryshelm.term.days", days), lang.step(h.next()));
     }
 
     /** «1 предупреждение», «2 наказания», «1 предупреждение и 1 наказание». */

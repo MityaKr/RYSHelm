@@ -146,16 +146,16 @@ public final class Lang {
         return term(millis < Term.DAY ? (millis / Term.HOUR) * Term.HOUR : (millis / Term.DAY) * Term.DAY);
     }
 
-    /** «предупреждение», «заглушить», «выгнать», «бан». */
+    /** «предупреждение», «мут», «выгнать», «бан». */
     public String kind(Kind kind) {
         return t("ryshelm.kind." + kind.id());
     }
 
-    /** «предупреждение», «заглушить на 1 ч». */
+    /** «предупреждение», «мут 1 ч», «бан навсегда». */
     public String step(Ladder.Step step) {
         return switch (step.kind()) {
             case WARN, KICK -> kind(step.kind());
-            case MUTE, BAN -> t("ryshelm.step." + step.kind().id(), termOn(step.millis()));
+            case MUTE, BAN -> t("ryshelm.step." + step.kind().id(), term(step.millis()));
         };
     }
 

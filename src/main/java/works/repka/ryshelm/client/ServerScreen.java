@@ -561,7 +561,7 @@ public final class ServerScreen extends KeyedScreen {
             }
             Draw.dot(g, cWhen, Math.round(cy - 1.5f), 3, dot);
             Draw.label(g, Draw.ellipsize(when, 70, 12, Weight.REGULAR), cWhen + 6, cy, 12, Weight.REGULAR, online ? t.c("text.body") : t.c("text.muted"));
-            // значки справа: предупреждения, жалобы, заглушён, бан, заморожен
+            // значки справа: предупреждения, жалобы, мут, бан, заморожен
             float ix = x + w - 8;
             ix = mark(g, ix, cy, Icons.Shape.FLAG, r.getInt("reports"), t.c("text.secondary"), tr("ui.players.mark.reports", r.getInt("reports")));
             ix = mark(g, ix, cy, Icons.Shape.WARN, r.getInt("warns"), t.c("text.secondary"), tr("ui.players.mark.warns", r.getInt("warns")));
@@ -929,7 +929,7 @@ public final class ServerScreen extends KeyedScreen {
         hits.add(0, 0, width, height, b -> {});
         int w = 270, x = px + (W - w) / 2;
         boolean timed = kind.timed();
-        int h = timed ? 246 : 206;
+        int h = timed ? 188 : 176;
         int y = py + Math.max(10, (H - h) / 2);
         if (t.shadow) Draw.shadow(g, x, y, w, h, 7f, 1f);
         Draw.roundBox(g, x, y, w, h, 7f, t.c("panel.bg"), t.c("panel.border"));
@@ -945,6 +945,8 @@ public final class ServerScreen extends KeyedScreen {
         if (timed) {
             long max = hint == null ? Term.FOREVER : hint.getLong(kind == Kind.MUTE ? "muteMax" : "banMax");
             Ui.caps(g, t, tr("ui.punish.term"), ix, cy + 3);
+            // что закрывает наказание и кто его снимет: длинное, поэтому под «i»
+            if (Ui.info(g, t, ix + Ui.capsWidth(tr("ui.punish.term")) + 4, cy + 3, mx, my)) tooltip = List.of(tr("ui.punish.note." + kind.id()));
             if (max != Term.FOREVER) Ui.right(g, tr("ui.punish.max", Tr.lang().term(max)), ix + iw, cy + 3, 11, Weight.REGULAR, t.c("text.muted"));
             cy += 10;
             long[] presets = kind == Kind.MUTE ? new long[] {10 * Term.MINUTE, Term.HOUR, Term.DAY, 7 * Term.DAY} : new long[] {Term.DAY, 3 * Term.DAY, 7 * Term.DAY, Term.FOREVER};
@@ -983,14 +985,14 @@ public final class ServerScreen extends KeyedScreen {
         Kit.toggle(g, t, ix + iw - 18, cy + 2, punishShown, hotT);
         hits.add(ix + iw - 18, cy + 2, 18, 10, b -> punishShown = !punishShown);
         cy += 22;
-        if (hint != null) cy += Ui.callout(g, t, hint.getString("ladder"), ix, cy, iw, true) + 6;
-        String note = tr("ui.punish.note." + kind.id());
-        cy += Ui.paragraph(g, note, ix, cy, iw, 11.5f, t.c("text.muted"), 3) + 6;
+        if (hint != null) Ui.paragraph(g, hint.getString("ladder"), ix, cy, iw, 12, t.c("text.secondary"), 1);
+        cy += 13;
+        if (!timed) Ui.paragraph(g, tr("ui.punish.note." + kind.id()), ix, cy, iw, 11.5f, t.c("text.muted"), 2);
         // кнопки
         int by = y + h - 25;
         String go = switch (kind) {
             case WARN, KICK -> tr("ui.punish." + kind.id());
-            case MUTE, BAN -> tr("ui.punish.go." + kind.id(), punishTerm > 0 ? Tr.lang().termOn(punishTerm) : "");
+            case MUTE, BAN -> tr("ui.punish.go." + kind.id(), punishTerm > 0 ? Tr.lang().term(punishTerm) : "");
         };
         int gw = (int) Math.ceil(Draw.labelWidth(go.strip(), 13, Weight.SEMIBOLD)) + 26;
         boolean ready = !timed || punishTerm > 0;
@@ -1260,7 +1262,7 @@ public final class ServerScreen extends KeyedScreen {
             cell(g, n, "player", c1, ry, edit);
             cell(g, n, "moderator", c2, ry, edit);
             Kit.checkbox(g, t, hits, c3 - 4, ry + 5, true, mx, my, null);
-            // потолок модератора у заглушения и бана на срок
+            // потолок модератора у мута и бана на срок
             if (id.equals("ryshelm.mute") || id.equals("ryshelm.ban.temp")) {
                 boolean mute = id.equals("ryshelm.mute");
                 String capKey = mute ? "caps.mute" : "caps.ban";

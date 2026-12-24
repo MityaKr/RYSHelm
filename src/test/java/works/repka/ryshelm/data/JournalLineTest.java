@@ -89,7 +89,7 @@ class JournalLineTest {
     void linesInBothLanguages() {
         assertEquals("Dev собрал набор check1123", JournalLine.text(Lang.ru(), "kit_create", "Dev", "", "check1123"));
         assertEquals("Dev created kit check1123", JournalLine.text(Lang.en(), "kit_create", "Dev", "", "check1123"));
-        assertEquals("Vasya_M заглушил Grib_ok на 1 ч", JournalLine.text(Lang.ru(), "mute", "Vasya_M", "Grib_ok", "на 1 ч"));
+        assertEquals("Vasya_M выдал мут Grib_ok на 1 ч", JournalLine.text(Lang.ru(), "mute", "Vasya_M", "Grib_ok", "на 1 ч"));
         assertEquals("Vasya_M muted Grib_ok for 1 h", JournalLine.text(Lang.en(), "mute", "Vasya_M", "Grib_ok", "for 1 h"));
         assertEquals("Vasya_M changed settings: newcomer 2 hours", JournalLine.text(Lang.en(), "settings", "Vasya_M", "", "newcomer 2 hours"));
     }

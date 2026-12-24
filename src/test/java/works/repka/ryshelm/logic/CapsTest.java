@@ -14,7 +14,7 @@ class CapsTest {
     void moderatorMute() {
         assertNull(caps.check(false, false, Kind.MUTE, 10 * Term.MINUTE));
         assertNull(caps.check(false, false, Kind.MUTE, Term.DAY));
-        assertEquals("Модератору заглушить до 1 день", caps.check(false, false, Kind.MUTE, Term.DAY + Term.MINUTE));
+        assertEquals("Модератору мут до 1 день", caps.check(false, false, Kind.MUTE, Term.DAY + Term.MINUTE));
         assertNotNull(caps.check(false, false, Kind.MUTE, Term.FOREVER));
     }
 

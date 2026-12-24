@@ -263,6 +263,13 @@ final class Ui {
         return h;
     }
 
+    /** Значок «i» с подсказкой при наведении: вид как в окне карты, цель наведения больше самого значка. Возвращает true под курсором. */
+    static boolean info(GuiGraphics g, Theme t, float x, float cy, int mx, int my) {
+        boolean hot = Kit.over(mx, my, (int) x - 2, (int) cy - 6, 12, 12);
+        Draw.info(g, x, cy - 3.5f, 7, hot ? t.c("text.primary") : t.c("text.muted"));
+        return hot;
+    }
+
     /** Абзац текста с переносом; возвращает высоту. */
     static int paragraph(GuiGraphics g, String text, float x, float y, float w, float px, int color, int maxLines) {
         var lines = Draw.wrapLabel(text, w, px, Weight.REGULAR, maxLines);

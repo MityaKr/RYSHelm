@@ -120,6 +120,33 @@ public final class HelmAutoTest {
         }, 6);
     }
 
+    static void size(int w, int h, int scale) {
+        mc().getWindow().setWindowed(w, h);
+        mc().options.guiScale().set(scale);
+        mc().resizeDisplay();
+    }
+
+    /** Курсор в точку окна «Сервер» (600 на 364 единицы, стоит по центру экрана); дальше его читает само окно. */
+    static void mouse(double x, double y) {
+        try {
+            double k = works.repka.ryscore.ui.UiScale.pixels();
+            double left = (works.repka.ryscore.ui.UiScale.width() - 600) / 2, top = windowTop();
+            for (Object[] f : new Object[][] {{"xpos", (left + x) * k}, {"ypos", (top + y) * k}}) {
+                var field = net.minecraft.client.MouseHandler.class.getDeclaredField((String) f[0]);
+                field.setAccessible(true);
+                field.setDouble(mc().mouseHandler, (Double) f[1]);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static double windowTop() throws ReflectiveOperationException {
+        var field = ServerScreen.class.getDeclaredField("py");
+        field.setAccessible(true);
+        return field.getInt(mc().screen);
+    }
+
     static void check(String what, boolean ok) {
         if (!ok) failures++;
         RYSHelm.LOG.info("[autotest] {} {}", ok ? "OK  " : "FAIL", what);
@@ -298,23 +325,23 @@ public final class HelmAutoTest {
             MinecraftServer s = server();
             long now = System.currentTimeMillis();
             String err = Punish.give(s, player(), TOR, "Tor4ok", Kind.MUTE, Term.HOUR, 3, "проверка", true);
-            check("заглушить на 1 ч: " + err, err == null && Punish.muted(TOR) != null);
+            check("мут 1 ч: " + err, err == null && Punish.muted(TOR) != null);
             HelmData.Punishment m = Punish.muted(TOR);
-            check("срок заглушения около часа", m != null && Math.abs(m.expires - now - Term.HOUR) < 5000);
+            check("срок мута около часа", m != null && Math.abs(m.expires - now - Term.HOUR) < 5000);
             err = Punish.give(s, player(), BARSIK, "Barsik", Kind.BAN, 2 * Term.DAY, 2, "проверка", true);
             GameProfile gp = new GameProfile(BARSIK, "Barsik");
             check("бан лёг в список игры: " + err, err == null && s.getPlayerList().getBans().isBanned(gp));
             var entry = s.getPlayerList().getBans().get(gp);
             check("у бана в списке игры есть срок", entry != null && entry.getExpires() != null);
             check("снять бан", Punish.lift(s, player(), BARSIK, Kind.BAN) == null && !s.getPlayerList().getBans().isBanned(gp));
-            check("снять заглушение", Punish.lift(s, player(), TOR, Kind.MUTE) == null && Punish.muted(TOR) == null);
+            check("снять мут", Punish.lift(s, player(), TOR, Kind.MUTE) == null && Punish.muted(TOR) == null);
             check("себя наказать нельзя", Punish.give(s, player(), player().getUUID(), "Dev", Kind.WARN, 0, 0, "", true) != null);
             var caps = Helm.settings().caps();
             check("потолок модератора: бан 8 дней нельзя", caps.check(false, false, Kind.BAN, 8 * Term.DAY) != null);
             int journal = Helm.journal().size();
             check("журнал пишет наказания и снятия (" + journal + ")", journal >= 13);
-            String text = Helm.settings().ladder().describe("Grib_ok", Helm.data().past(GRIB), System.currentTimeMillis());
-            check("лестница для Grib_ok: " + text, text.contains("заглушить на 1 ч"));
+            String text = Helm.settings().ladder().describe(Helm.data().past(GRIB), System.currentTimeMillis());
+            check("лестница для Grib_ok: " + text, text.equals("1 предупреждение за 3 дня · по правилам: мут 1 ч"));
         });
         server("жалоба и пауза", () -> {
             String err = Reports.create(player(), SUNNY, 5, "проверка жалобы");
@@ -339,6 +366,27 @@ public final class HelmAutoTest {
             if (mc().screen instanceof ServerScreen s) works.repka.ryshelm.dev.HelmAutoTestA3.punish(s, Kind.MUTE, GRIB, "Grib_ok");
         }, 30);
         shot("09_punish");
+        step("подсказка у срока", () -> {
+            // «i» справа от слова «Срок»: окно 270 на 188 по центру окна 600 на 364
+            double w = works.repka.ryscore.ui.Kit.capsWidth(net.minecraft.network.chat.Component.translatable("ryshelm.ui.punish.term").getString(), 10.5f, 0.55f);
+            mouse(300 - 135 + 11 + w + 7.5, (364 - 188) / 2 + 37);
+        }, 6);
+        shot("09_punish_info");
+        step("бан чистому игроку", () -> {
+            mouse(-1000, -1000);
+            if (mc().screen instanceof ServerScreen s) works.repka.ryshelm.dev.HelmAutoTestA3.punish(s, Kind.BAN, LENA, "Lena_K");
+        }, 30);
+        shot("09_punish_ban");
+        step("предупреждение", () -> {
+            if (mc().screen instanceof ServerScreen s) works.repka.ryshelm.dev.HelmAutoTestA3.punish(s, Kind.WARN, GRIB, "Grib_ok");
+        }, 30);
+        shot("09_punish_warn");
+        step("наказание при масштабе 3", () -> {
+            size(1920, 1080, 3);
+            if (mc().screen instanceof ServerScreen s) works.repka.ryshelm.dev.HelmAutoTestA3.punish(s, Kind.MUTE, GRIB, "Grib_ok");
+        }, 30);
+        shot("09_punish_s3");
+        step("масштаб 2", () -> size(1280, 800, 2), 10);
         step("закрыть наказание", () -> {
             if (mc().screen instanceof ServerScreen s) works.repka.ryshelm.dev.HelmAutoTestA3.closePunish(s);
         }, 5);

@@ -244,7 +244,7 @@ final class Views {
         return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
-    /** Строка истории: «Заглушить 1 ч · п. 3 · Grib_ok» на языке зрителя. */
+    /** Строка истории: «Мут 1 ч · п. 3 · Grib_ok» на языке зрителя. */
     static String history(works.repka.ryshelm.logic.Lang lang, HelmData.Punishment x, boolean by) {
         String term = x.kind.timed() ? " " + (x.expires == 0 ? lang.t("ryshelm.term.forever") : lang.term(x.expires - x.created)) : "";
         return cap(lang.kind(x.kind)) + term + (x.rule > 0 ? " · " + lang.t("ryshelm.msg.rule_short", x.rule) : "") + (by ? " · " + Texts.who(lang, x.byName) : "");
@@ -256,7 +256,7 @@ final class Views {
         boolean op = Roles.atLeast(viewer, Roles.OPERATOR), perm = HelmPerms.BAN.test(viewer);
         var caps = Helm.settings().caps();
         CompoundTag t = new CompoundTag();
-        t.putString("ladder", Helm.settings().ladder().describe(Texts.lang(viewer), data.name(id), data.past(id), System.currentTimeMillis()));
+        t.putString("ladder", Helm.settings().ladder().describe(Texts.lang(viewer), data.past(id), System.currentTimeMillis()));
         var hint = Helm.settings().ladder().next(data.past(id), System.currentTimeMillis());
         t.putString("nextKind", hint.next().kind().id());
         t.putLong("nextTerm", hint.next().millis());

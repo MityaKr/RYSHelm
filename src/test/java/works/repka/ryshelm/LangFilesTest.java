@@ -157,10 +157,10 @@ class LangFilesTest {
         assertEquals("365 дней", ru.term(365 * Term.DAY));
         assertEquals("на 7 дней", ru.termOn(7 * Term.DAY));
         assertEquals("предупреждение", ru.kind(Kind.WARN));
-        assertEquals("заглушить", ru.kind(Kind.MUTE));
+        assertEquals("мут", ru.kind(Kind.MUTE));
         assertEquals("выгнать", ru.kind(Kind.KICK));
         assertEquals("бан", ru.kind(Kind.BAN));
-        assertEquals(List.of("предупреждение", "заглушить на 1 ч", "бан на 1 день", "бан на 7 дней", "бан навсегда", "заглушить на 10 мин", "выгнать"),
+        assertEquals(List.of("предупреждение", "мут 1 ч", "бан 1 день", "бан 7 дней", "бан навсегда", "мут 10 мин", "выгнать"),
             Ladder.steps(Ladder.DEFAULT + ", mute 10m, kick").stream().map(ru::step).toList());
         assertEquals("раз в 30 мин", ru.kitRule(1800));
     }
@@ -171,11 +171,11 @@ class LangFilesTest {
         assertEquals("1 day", en.term(Term.DAY));
         assertEquals("7 days", en.term(7 * Term.DAY));
         assertEquals("for 1 h", en.termOn(Term.HOUR));
-        assertEquals("mute for 1 h", en.step(new Ladder.Step(Kind.MUTE, Term.HOUR)));
+        assertEquals("mute 1 h", en.step(new Ladder.Step(Kind.MUTE, Term.HOUR)));
         assertEquals("ban forever", en.step(new Ladder.Step(Kind.BAN, Term.FOREVER)));
         assertEquals("every 1 day", en.kitRule(86_400));
-        assertEquals("No punishments in 30 days. First step by server rules: warning. After that: mute for 1 h.",
-            Ladder.defaults().describe(en, "Grib_ok", List.of(), System.currentTimeMillis()));
+        assertEquals("no punishments in 30 days · by the rules: warning",
+            Ladder.defaults().describe(en, List.of(), System.currentTimeMillis()));
         assertEquals(en, Lang.of("en_gb"));
         assertEquals(Lang.ru(), Lang.of("ru_ru"));
     }

@@ -294,23 +294,22 @@ final class ReportsPane {
                 s.openPunish(kind, target, name);
             } : null);
             bx += 64;
-            String closeText = tr("ui.report.close.rejected");
-            float cw = Draw.labelWidth(closeText, 12, Weight.MEDIUM);
-            boolean hot = Kit.over(s.mx, s.my, bx + 4, by, (int) cw + 6, 16);
-            Draw.label(g, closeText, bx + 7, by + 8, 12, Weight.MEDIUM, hot ? t.c("text.primary") : t.c("text.secondary"));
-            s.hits.add(bx + 4, by, (int) cw + 6, 16, b -> act("report_close", id, "rejected"));
-            bx += (int) cw + 12;
-            String done = tr("ui.report.close.punished");
-            float dw = Draw.labelWidth(done, 12, Weight.MEDIUM);
-            boolean hot2 = Kit.over(s.mx, s.my, bx + 4, by, (int) dw + 6, 16);
-            Draw.label(g, "· " + done, bx + 2, by + 8, 12, Weight.MEDIUM, hot2 ? t.c("text.primary") : t.c("text.secondary"));
-            s.hits.add(bx + 4, by, (int) dw + 8, 16, b -> act("report_close", id, "punished"));
-            if (hot2) s.tooltip = List.of(tr("ui.report.close.punished.tip"));
+            bx += close(g, bx, by, Icons.Shape.CROSS, tr("ui.report.close.rejected"), id, "rejected", tr("ui.report.close.rejected.tip")) + 4;
+            bx += close(g, bx, by, Icons.Shape.CHECK, tr("ui.report.close.punished"), id, "punished", null) + 6;
         } else {
-            Draw.label(g, tr("ui.report.closed_by", d.getString("by")), bx, by + 8, 12, Weight.MEDIUM, t.c("text.muted"));
+            String closed = tr("ui.report.closed_by", d.getString("by"));
+            Draw.label(g, closed, bx, by + 8, 12, Weight.MEDIUM, t.c("text.muted"));
+            bx += (int) Draw.labelWidth(closed, 12, Weight.MEDIUM) + 6;
         }
-        String foot = tr("ui.report.foot", d.getString("from"));
-        Ui.right(g, Draw.ellipsize(foot, x + w - bx - 150, 11.5f, Weight.REGULAR), x + w, by + 8, 11.5f, Weight.REGULAR, t.c("text.muted"));
+        if (Ui.info(g, t, bx, by + 8, s.mx, s.my)) s.tooltip = List.of(tr("ui.report.foot", d.getString("from")));
+    }
+
+    /** Кнопка «закрыть с итогом», такая же, как «Наказать…». Возвращает ширину. */
+    private int close(GuiGraphics g, int x, int y, Icons.Shape icon, String label, long id, String outcome, @Nullable String tip) {
+        int w = (int) Math.ceil(Ui.buttonNeed(label, true)) + 6;
+        Ui.button(g, s.t, s.hits, x, y, w, 16, icon, label, false, s.mx, s.my, () -> act("report_close", id, outcome));
+        if (tip != null && Kit.over(s.mx, s.my, x, y, w, 16)) s.tooltip = List.of(tip);
+        return w;
     }
 
     private void pin(GuiGraphics g, UUID id, @Nullable CompoundTag p, String dim, double cx, double cz, double ppb, int x, int y, int w, int h) {

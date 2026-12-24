@@ -21,7 +21,7 @@ public final class JournalLine {
         return "ryshelm.journal.verb." + type;
     }
 
-    /** Глагол записи («заглушил», «собрал набор»); у неизвестного типа его слова без подчёркиваний. */
+    /** Глагол записи («выдал мут», «собрал набор»); у неизвестного типа его слова без подчёркиваний. */
     public static String verb(Lang lang, String type) {
         String key = verbKey(type);
         String s = lang.raw(key);

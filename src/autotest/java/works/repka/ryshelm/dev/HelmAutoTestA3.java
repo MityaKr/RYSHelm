@@ -57,6 +57,21 @@ final class HelmAutoTestA3 {
             HelmData.Report r = Helm.data().report(ServerScreen.report);
             check("жалоба взята оператором", r != null && r.state == HelmData.Report.State.TAKEN);
         });
+        shot("10_reports_taken");
+        step("подсказка в подвале жалобы", () -> {
+            // «i» после кнопок «Не подтвердилось» и «Закрыть: наказан»
+            var medium = works.repka.ryscore.ui.Type.Weight.MEDIUM;
+            java.util.function.ToDoubleFunction<String> w = k -> works.repka.ryscore.ui.Draw.labelWidth(net.minecraft.network.chat.Component.translatable("ryshelm.ui.report." + k).getString(), 12, medium);
+            double x = 196 + (int) w.applyAsDouble("taken_by_you") + 8 + 64 + Math.ceil(w.applyAsDouble("close.rejected") + 15) + 10 + Math.ceil(w.applyAsDouble("close.punished") + 15) + 12;
+            HelmAutoTest.mouse(x + 3.5, 364 - 18);
+        }, 6);
+        shot("10_reports_info");
+        step("жалоба при масштабе 3", () -> {
+            HelmAutoTest.mouse(-1000, -1000);
+            HelmAutoTest.size(1920, 1080, 3);
+        }, 20);
+        shot("10_reports_s3");
+        step("масштаб 2", () -> HelmAutoTest.size(1280, 800, 2), 10);
         // правила при входе
         server("включить правила", () -> {
             Helm.settings().rulesOnJoin = true;
