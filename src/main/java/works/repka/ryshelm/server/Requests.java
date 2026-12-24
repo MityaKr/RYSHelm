@@ -2,8 +2,10 @@ package works.repka.ryshelm.server;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
@@ -12,6 +14,7 @@ import works.repka.ryscore.perm.Roles;
 import works.repka.ryshelm.HelmPerms;
 import works.repka.ryshelm.data.HelmData;
 import works.repka.ryshelm.logic.Kind;
+import works.repka.ryshelm.logic.Limits;
 import works.repka.ryshelm.logic.Said;
 import works.repka.ryshelm.logic.Term;
 
@@ -22,6 +25,9 @@ public final class Requests {
     /** Подписка окна не чаще раза в тик: лишняя ждёт следующего тика, последняя побеждает. */
     private static final java.util.Map<java.util.UUID, Integer> VIEW_TICK = new java.util.HashMap<>();
     private static final java.util.Map<java.util.UUID, CompoundTag> VIEW_NEXT = new java.util.HashMap<>();
+
+    /** Что можно до принятия правил, остальное ждёт, как и команды ({@link Chat#rulesFree}): иначе набор брался бы колесом. */
+    private static final Set<String> RULES_FREE = Set.of("view", "close", "rules_accept", "rules_quit", "kickme", "spectate_return");
 
     private Requests() {}
 
@@ -53,6 +59,7 @@ public final class Requests {
 
     public static void handle(ServerPlayer p, String action, CompoundTag a) {
         if (!Helm.running()) return;
+        clip(a);
         MinecraftServer server = p.server;
         if (action.equals("view")) {
             Integer last = VIEW_TICK.get(p.getUUID());
@@ -67,6 +74,11 @@ public final class Requests {
             return;
         }
         int rid = a.getInt("rid");
+        if (!RULES_FREE.contains(action) && Gate.pending(p.getUUID())) {
+            Gate.remind(p);
+            if (rid > 0) Sync.ack(p, rid, Texts.t(p, "ui.rules.notice"));
+            return;
+        }
         String failed = null;
         try {
             String err = switch (action) {
@@ -163,6 +175,15 @@ public final class Requests {
             // сначала свежие данные вкладки, потом ответ: окно снимает ожидание уже на новом значении, без мигания старым
             Sync.refresh(p);
             Sync.ack(p, rid, failed);
+        }
+    }
+
+    /** Строки пакета не длиннее пределов {@link Limits}: дальше они ложатся в данные, настройки и журнал. */
+    private static void clip(CompoundTag a) {
+        for (String key : List.copyOf(a.getAllKeys())) {
+            if (!(a.get(key) instanceof StringTag s)) continue;
+            String text = s.getAsString();
+            if (text.length() > Limits.of(key)) a.putString(key, Limits.clip(text, Limits.of(key)));
         }
     }
 

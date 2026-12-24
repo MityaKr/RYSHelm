@@ -1,5 +1,14 @@
 # RYSHelm: история версий
 
+## 0.2.23 (25.12.2026)
+
+- Длина всего, что приходит из окна, проверяется на сервере: слишком длинная причина наказания обрезается до 300 знаков и не ломает журнал.
+- Игрок, которого сняли с роли модератора, больше не может снимать наказания, выданные им раньше. Командами и окном теперь одинаково.
+- Пока правила сервера не приняты, из команд `/rys` работают только `/rys rules` и выход. Раньше так можно было телепортироваться домой или взять набор. Кнопки набора и сундука Края тоже ждут.
+- EN: The server checks the length of everything that comes from the window: a punishment reason is cut to 300 characters and can't break the journal.
+- EN: A player who is no longer a moderator can't lift the punishments they gave before. The commands and the window now agree.
+- EN: Until the server rules are accepted, only `/rys rules` and leaving work among the `/rys` commands. Before, you could teleport home or take a kit that way. The kit and ender chest buttons wait too.
+
 ## 0.2.22 (24.12.2026)
 
 - Потолки модератора читаются правильно: «макс. 1 день» вместо «до 1 день». То же в окне наказания, в отказе и в журнале.

@@ -33,7 +33,7 @@ public final class Chat {
     /** Команды сообщений, которые гасит заглушение. */
     static final Set<String> MESSAGE_COMMANDS = Set.of("msg", "tell", "w", "me", "teammsg", "tm", "say", "r", "reply", "sc");
     /** Что можно до принятия правил. */
-    static final Set<String> RULES_FREE = Set.of("rys", "help", "list", "kickme", "rules");
+    private static final Set<String> RULES_FREE = Set.of("help", "list", "kickme", "rules");
     private static final int KEEP = 100;
 
     private static final Map<UUID, Deque<HelmData.ChatLine>> LINES = new HashMap<>();
@@ -151,7 +151,7 @@ public final class Chat {
         String root = root(parse.getReader().getString());
         if (root.isEmpty()) return;
         if (!root.equals("afk") && !parse.getReader().getString().contains(" afk")) Afk.active(p);
-        if (Gate.pending(p.getUUID()) && !RULES_FREE.contains(root)) {
+        if (Gate.pending(p.getUUID()) && !rulesFree(parse.getReader().getString())) {
             e.setCanceled(true);
             Gate.remind(p);
             return;
@@ -172,6 +172,19 @@ public final class Chat {
             String text = parse.getReader().getString();
             remember(p.getUUID(), "/" + text.replaceFirst("^/", ""));
         }
+    }
+
+    /**
+     * Команда свободна до принятия правил. Из {@code /rys} только {@code rules} и {@code admin kickme}: под тем же корнем живут
+     * наборы и «Места» карты ({@code /rys place home}), а их перенос событий телепорта команды не даёт, {@link Gate#deny} его
+     * не видит.
+     */
+    static boolean rulesFree(String command) {
+        String root = root(command);
+        if (!root.equals("rys")) return RULES_FREE.contains(root);
+        String[] w = command.strip().split("\\s+");
+        if (w.length < 2) return false;
+        return w[1].equals("rules") || w.length > 2 && w[1].equals("admin") && w[2].equals("kickme");
     }
 
     /** Имя команды без косой и пространства: {@code minecraft:tell} даёт {@code tell}. */

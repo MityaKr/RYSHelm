@@ -15,13 +15,14 @@ import works.repka.ryshelm.HelmPerms;
 import works.repka.ryshelm.data.HelmData;
 import works.repka.ryshelm.logic.Kind;
 import works.repka.ryshelm.logic.Lang;
+import works.repka.ryshelm.logic.Limits;
 import works.repka.ryshelm.logic.Said;
 import works.repka.ryshelm.logic.Term;
 
 /**
  * Наказания (план 5.4): предупреждение, заглушить, выгнать, бан со сроком. Бан ложится и в список игры
  * {@code banned-players.json} с полем {@code expires}: его видит {@code /pardon}, он переживает удаление мода, игра сама
- * снимает просроченный. Снять наказание может тот, кто дал, и оператор.
+ * снимает просроченный. Снять наказание может тот, кто дал и ещё имеет право на этот вид, и оператор.
  */
 public final class Punish {
     private Punish() {}
@@ -58,7 +59,7 @@ public final class Punish {
         p.by = actor == null ? null : actor.getUUID();
         p.byName = actor == null ? Helm.CONSOLE : actor.getGameProfile().getName();
         p.rule = Math.max(0, rule);
-        p.reason = reason == null ? "" : reason.strip();
+        p.reason = reason == null ? "" : Limits.clip(reason.strip(), Limits.REASON);
         p.shown = shown;
         p.created = now;
         p.expires = kind.timed() && millis != Term.FOREVER ? now + millis : 0;
@@ -204,11 +205,17 @@ public final class Punish {
         return c;
     }
 
-    /** Снять наказание по номеру: тот, кто дал, или оператор. */
+    /** Право на вид ещё есть: снятый с роли модератор своих прежних наказаний не снимает, как и командами. Оператор снимает всё. */
+    static boolean mayLift(ServerPlayer actor, Kind kind) {
+        return Roles.atLeast(actor, Roles.OPERATOR) || node(kind, 1).test(actor);
+    }
+
+    /** Снять наказание по номеру: тот, кто дал (и ещё имеет право на этот вид), или оператор. */
     public static @Nullable String revoke(MinecraftServer server, @Nullable ServerPlayer actor, long id) {
         HelmData.Punishment p = Helm.data().punishment(id);
         if (p == null) return Texts.t(actor, "msg.punish.no_such");
         if (!p.active(System.currentTimeMillis())) return Texts.t(actor, "msg.punish.inactive");
+        if (actor != null && !mayLift(actor, p.kind)) return Texts.t(actor, "msg.no_perm", node(p.kind, 1).id());
         if (actor != null && !Roles.atLeast(actor, Roles.OPERATOR) && !actor.getUUID().equals(p.by)) return Texts.t(actor, "msg.punish.revoke_who");
         if (actor != null && !Roles.atLeast(actor, Roles.OPERATOR) && overOthers(Helm.data(), actor.getUUID(), p, System.currentTimeMillis())) return Texts.t(actor, "msg.punish.extended");
         if (p.kind == Kind.BAN && actor != null && !HelmPerms.BAN.test(actor) && foreign(server, p.target, p) != null) return Texts.t(actor, "msg.punish.revoke_who");

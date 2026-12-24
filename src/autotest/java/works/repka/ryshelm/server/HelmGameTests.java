@@ -132,6 +132,28 @@ public final class HelmGameTests {
         h.succeed();
     }
 
+    /** Причина из пакета режется; снятый с роли модератор своё прежнее наказание не снимает, вернули роль: снимает. */
+    @GameTest(template = "empty", batch = "helm_packets")
+    public static void packetsAreChecked(GameTestHelper h) {
+        ServerPlayer mod = moderator(h), target = player(h);
+        var a = new net.minecraft.nbt.CompoundTag();
+        a.putString("kind", "mute");
+        a.putUUID("target", target.getUUID());
+        a.putLong("term", Term.HOUR);
+        a.putString("reason", "x".repeat(50_000));
+        Requests.handle(mod, "punish", a);
+        HelmData.Punishment mute = Punish.muted(target.getUUID());
+        h.assertTrue(mute != null && mute.reason.length() == works.repka.ryshelm.logic.Limits.REASON, "reason is cut");
+        Helm.data().moderators.remove(mod.getUUID());
+        Roles.invalidateAll();
+        h.assertTrue(Punish.revoke(mod.server, mod, mute.id) != null && Punish.muted(target.getUUID()) != null, "no longer a moderator");
+        Helm.data().moderators.put(mod.getUUID(), mod.getGameProfile().getName());
+        Roles.invalidateAll();
+        h.assertTrue(Punish.revoke(mod.server, mod, mute.id) == null && Punish.muted(target.getUUID()) == null, "moderator lifts his own");
+        leave(mod, target);
+        h.succeed();
+    }
+
     /** Остановка сервера: место и время тех, кто в сети, записаны. */
     @GameTest(template = "empty", batch = "helm_stop")
     public static void stopRemembersWhoIsOnline(GameTestHelper h) {
