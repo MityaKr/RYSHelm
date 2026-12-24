@@ -1201,7 +1201,7 @@ public final class ServerScreen extends KeyedScreen {
             Draw.label(g, tr("ui.add"), x + 13, y + 7, 12.5f, Weight.MEDIUM, t.c("button.fg"));
             hits.add(x, y, aw, 14, b -> addModDd.open = !addModDd.open);
             // список кандидатов встаёт под кнопкой
-            Kit.dropdown(g, t, hits, addModDd, x, y + 16, 0, "", false, -1000, -1000);
+            Ui.dropdownAt(g, t, addModDd, x, y + 16, 0, "");
             x += aw + 6;
         }
         List<String> ops = new ArrayList<>();

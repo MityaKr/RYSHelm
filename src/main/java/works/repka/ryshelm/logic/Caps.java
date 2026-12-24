@@ -51,7 +51,7 @@ public final class Caps {
         return null;
     }
 
-    /** Самый длинный срок, который можно дать: для подписи «модератору до 1 дня». */
+    /** Самый длинный срок, который можно дать: для подписи «потолок модератора: 1 день». */
     public long max(boolean operator, boolean permanentBan, Kind kind) {
         if (operator) return Term.FOREVER;
         if (kind == Kind.BAN) return permanentBan ? Term.FOREVER : banMax;

@@ -1,5 +1,12 @@
 # RYSHelm: история версий
 
+## 0.2.22 (24.12.2026)
+
+- Потолки модератора читаются правильно: «макс. 1 день» вместо «до 1 день». То же в окне наказания, в отказе и в журнале.
+- Вкладка «Роли»: над таблицей прав больше нет лишнего пустого списка со стрелкой.
+- EN: The Russian wording of the moderator's limits is fixed in the roles table, the punishment window, the refusal and the journal.
+- EN: The Roles tab no longer has a stray empty list with an arrow above the table of rights.
+
 ## 0.2.21 (24.12.2026)
 
 - Пункты правил видны сразу: в форме жалобы, в окне наказания и в списке жалоб. Раньше они появлялись, только если сначала открыть вкладку «Правила».

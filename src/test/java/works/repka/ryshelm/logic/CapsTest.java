@@ -1,6 +1,7 @@
 package works.repka.ryshelm.logic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -14,7 +15,7 @@ class CapsTest {
     void moderatorMute() {
         assertNull(caps.check(false, false, Kind.MUTE, 10 * Term.MINUTE));
         assertNull(caps.check(false, false, Kind.MUTE, Term.DAY));
-        assertEquals("Модератору мут до 1 день", caps.check(false, false, Kind.MUTE, Term.DAY + Term.MINUTE));
+        assertEquals("Модератору мут не больше чем на 1 день", caps.check(false, false, Kind.MUTE, Term.DAY + Term.MINUTE));
         assertNotNull(caps.check(false, false, Kind.MUTE, Term.FOREVER));
     }
 
@@ -51,6 +52,13 @@ class CapsTest {
         assertEquals(Term.DAY, caps.max(false, false, Kind.MUTE));
         assertEquals(7 * Term.DAY, caps.max(false, false, Kind.BAN));
         Caps custom = new Caps(Term.HOUR, 3 * Term.DAY);
-        assertEquals("Модератору бан до 3 дня", custom.check(false, false, Kind.BAN, 4 * Term.DAY));
+        assertEquals("Модератору бан не больше чем на 3 дня", custom.check(false, false, Kind.BAN, 4 * Term.DAY));
+    }
+
+    /** Срок приходит словами «1 день», «3 дня», «7 дней»: после «до» число и слово расходятся («до 1 день»). */
+    @Test
+    void termReadsWell() {
+        for (String key : new String[] {"ryshelm.caps.ban_max", "ryshelm.caps.mute_max", "ryshelm.ui.punish.max", "ryshelm.ui.roles.cap", "ryshelm.log.caps"})
+            assertFalse(Lang.ru().t(key, "1 день", "7 дней").matches(".*(^| )до \\d.*"), key);
     }
 }

@@ -69,7 +69,7 @@ class JournalSaidTest {
     void logicWordsInArguments() {
         Said s = Said.of("log.caps", Said.term(Term.HOUR), Said.term(7 * Term.DAY));
         assertEquals("mute up to 1 h · ban up to 7 days", s.render(Lang.en()));
-        assertEquals("мут до 1 ч · бан до 7 дней", s.render(Lang.ru()));
+        assertEquals("потолок: мут 1 ч · бан 7 дней", s.render(Lang.ru()));
         Said kit = Said.of("log.text", Said.count("ui.set.kits.items", 3)).then(Said.lit(" · ")).then(Said.of("log.text", Said.kitRule(86_400)));
         assertEquals("3 items · every 1 day", kit.render(Lang.en()));
         assertEquals("3 предмета · раз в 1 день", kit.render(Lang.ru()));

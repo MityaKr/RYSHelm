@@ -117,16 +117,21 @@ final class Ui {
         });
     }
 
+    /** Сказать списку {@code d}, где раскрыться: кнопка ядра рисуется за краем экрана и не нажимается. */
+    static void dropdownAt(GuiGraphics g, Theme t, Kit.Dropdown d, int x, int y, int w, String label) {
+        g.pose().pushPose();
+        g.pose().translate(-10000f, 0f, 0f);
+        Kit.dropdown(g, t, new Kit.Hits(), d, x, y, w, label, false, -10000, -10000);
+        g.pose().popPose();
+    }
+
     /**
      * Кнопка выпадающего списка ровно во всю ширину {@code w}, вид как у {@link Kit#dropdown}: у ядра кнопка шириной по
      * подписи. Где раскрыть список, знает только сама {@link Kit#dropdown}, поэтому она зовётся с заведомо длинной
      * подписью (ширина выходит {@code w}) и рисует за краем экрана, а видимая кнопка рисуется здесь.
      */
     static void dropdown(GuiGraphics g, Theme t, Kit.Hits hits, Kit.Dropdown d, int x, int y, int w, String label, boolean on, int mx, int my) {
-        g.pose().pushPose();
-        g.pose().translate(-10000f, 0f, 0f);
-        Kit.dropdown(g, t, new Kit.Hits(), d, x, y, w, "W".repeat(w), false, -10000, -10000);
-        g.pose().popPose();
+        dropdownAt(g, t, d, x, y, w, "W".repeat(w));
         int h = Kit.DROP_H;
         boolean hot = Kit.over(mx, my, x, y, w, h), lit = on || d.open;
         if (t.beveled()) {
