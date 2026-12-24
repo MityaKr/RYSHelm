@@ -127,6 +127,9 @@ public final class ServerScreen extends KeyedScreen {
         wlName = field(16, tr("ui.hint.nick"), wlName);
         if (!tabVisible(tab)) tab = Tab.PLAYERS;
         lastRequest = "";
+        // правила нужны не только своей вкладке: по ним выбирают пункт жалобы и наказания, ими подписан список жалоб.
+        // Сервер отвечает на оба запроса: второй в том же тике он откладывает на следующий
+        if (HelmClient.present && tab != Tab.RULES) View.request("rules", null, null, 0, "", 0, "");
         request();
     }
 

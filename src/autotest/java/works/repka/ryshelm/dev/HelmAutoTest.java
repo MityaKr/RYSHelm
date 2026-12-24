@@ -361,6 +361,8 @@ public final class HelmAutoTest {
             ServerScreen.open("players");
         }, 30);
         step("фильтр «все»", () -> works.repka.ryshelm.dev.HelmAutoTestA3.filter("all"), 30);
+        // 0.2.21: пункты правил есть до первого захода во вкладку «Правила»
+        step("правила без своей вкладки", () -> check("пункты правил пришли с первой вкладкой", works.repka.ryshelm.client.View.rules.getList("items", 10).size() > 0), 1);
         shot("08_players");
         step("наказание", () -> {
             if (mc().screen instanceof ServerScreen s) works.repka.ryshelm.dev.HelmAutoTestA3.punish(s, Kind.MUTE, GRIB, "Grib_ok");

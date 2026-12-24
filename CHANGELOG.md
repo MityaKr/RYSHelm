@@ -1,5 +1,10 @@
 # RYSHelm: история версий
 
+## 0.2.21 (24.12.2026)
+
+- Пункты правил видны сразу: в форме жалобы, в окне наказания и в списке жалоб. Раньше они появлялись, только если сначала открыть вкладку «Правила».
+- EN: Rule items are there right away: in the complaint form, in the punishment window and in the list of complaints. Before, they showed up only after opening the Rules tab first.
+
 ## 0.2.20 (24.12.2026)
 
 - `/report` ищет игрока среди тех, кто в сети или уже заходил, и больше не задерживает сервер на незнакомом нике.
