@@ -48,7 +48,7 @@ public final class Journal {
         "invsee", "invsee_edit", "enderchest", "spectate", "spectate_start", "freeze", "unfreeze", "tp", "tphere", "move",
         "fly", "god", "heal", "feed", "speed", "extinguish", "kit_give",
         "place", "place_set", "place_del",
-        "moderator_add", "moderator_remove", "perm", "settings", "caps", "kit_create", "kit_delete", "whitelist",
+        "moderator_add", "moderator_remove", "perm", "settings", "caps", "kit_create", "kit_delete", "whitelist", "player_move",
         "report", "report_take", "report_close",
         "afk_kick");
 
@@ -92,7 +92,7 @@ public final class Journal {
             case "invsee", "invsee_edit", "enderchest", "spectate", "spectate_start", "freeze", "unfreeze", "tp", "tphere", "move",
                  "fly", "god", "heal", "feed", "speed", "extinguish", "kit_give" -> Category.WATCH;
             case "place", "place_set", "place_del" -> Category.PLACES;
-            case "moderator_add", "moderator_remove", "perm", "settings", "caps", "kit_create", "kit_delete", "whitelist" -> Category.ROLES;
+            case "moderator_add", "moderator_remove", "perm", "settings", "caps", "kit_create", "kit_delete", "whitelist", "player_move" -> Category.ROLES;
             case "report", "report_take", "report_close" -> Category.REPORTS;
             default -> Category.OTHER;
         };

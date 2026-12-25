@@ -206,6 +206,12 @@ public final class Staff {
         return FROZEN.containsKey(id);
     }
 
+    /** Игрок переехал на новый UUID: заморозка держит его и там. */
+    static void moved(UUID from, UUID to) {
+        Frozen f = FROZEN.remove(from);
+        if (f != null) FROZEN.putIfAbsent(to, f);
+    }
+
     /** Почему нельзя заморозить или разморозить: себя, равного или старшего по роли. Null, если можно. */
     static @Nullable String cannotFreeze(ServerPlayer mod, ServerPlayer target) {
         if (mod == target) return Texts.t(mod, "msg.freeze.self");

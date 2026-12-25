@@ -29,6 +29,7 @@ import works.repka.ryshelm.server.Chat;
 import works.repka.ryshelm.server.Commands;
 import works.repka.ryshelm.server.Gate;
 import works.repka.ryshelm.server.Helm;
+import works.repka.ryshelm.server.HelmMove;
 
 /**
  * RYSHelm: окно «Сервер» для больших и публичных серверов (план Essentials, разделы 5 и 6). Роли и права через контракты
@@ -45,6 +46,7 @@ public final class RYSHelm {
         Roles.provide(Helm::roleOf);
         Perms.policy(Helm::decide);
         Migrations.register(new AdminMigration());
+        HelmMove.register();
         modBus.addListener(HelmNet::register);
         if (FMLEnvironment.dist.isClient()) works.repka.ryshelm.client.ClientEntry.init(modBus);
 

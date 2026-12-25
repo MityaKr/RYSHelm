@@ -1,5 +1,14 @@
 # RYSHelm: история версий
 
+## 0.2.25 (25.12.2026)
+
+- Перенос игрока на новый UUID (`/rys player move`, нужен RYSCore 1.34.1): переезжают роль модератора, наказания с историей, заметки, жалобы, принятые правила, наигранное время, паузы наборов и заморозка. Если под новым UUID уже что-то записано, всё складывается.
+- Бан перенос не снимает: он действует и под старым, и под новым UUID, срок тот же. Снятие бана снимает оба.
+- В журнале персонала видно, кто перенёс игрока, с какого UUID и что переехало. Прежние строки журнала не меняются.
+- EN: Moving a player to a new UUID (`/rys player move`, needs RYSCore 1.34.1) carries the moderator role, punishments with their history, notes, reports, accepted rules, play time, kit cooldowns and freezing. If the new UUID already has records, both are kept together.
+- EN: Moving never lifts a ban: it holds under both the old and the new UUID with the same term. Lifting the ban lifts both.
+- EN: The staff journal shows who moved the player, from which UUID and what was carried. Older journal lines do not change.
+
 ## 0.2.24 (25.12.2026)
 
 - Модератор снова может укоротить свой бан, если прямо перед ним оператор снял прежний. Мод отличает снятое наказание от заменённого по номеру, а не по времени.

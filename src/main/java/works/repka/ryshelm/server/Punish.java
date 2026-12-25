@@ -142,9 +142,9 @@ public final class Punish {
         HelmData.Punishment cur = p;
         for (int i = data.punishments.size() - 1; i >= 0; i--) {
             HelmData.Punishment x = data.punishments.get(i);
-            if (x == cur || x.kind != p.kind || x.revoked == 0 || x.revoked != cur.created || !p.target.equals(x.target)) continue;
-            // у записей до 0.2.24 номера нет, их связывает только время
-            if (x.replacedBy != 0 && x.replacedBy != cur.id) continue;
+            if (x == cur || x.kind != p.kind || x.revoked == 0 || !p.target.equals(x.target)) continue;
+            // у записей до 0.2.24 номера нет, их связывает только время; при переносе игрока (0.2.25) время другое, номер есть
+            if (x.replacedBy == 0 ? x.revoked != cur.created : x.replacedBy != cur.id) continue;
             out.add(x);
             cur = x;
         }
@@ -226,11 +226,18 @@ public final class Punish {
         p.revokedBy = actor == null ? Helm.CONSOLE : actor.getGameProfile().getName();
         p.replacedBy = HelmData.LIFTED;
         Helm.dirty();
-        if (p.kind == Kind.BAN) server.getPlayerList().getBans().remove(new GameProfile(p.target, p.targetName));
+        if (p.kind == Kind.BAN) pardon(server, p.target);
         if (p.kind == Kind.MUTE) Helm.mail(p.target, "unmute|");
         Helm.log(p.kind == Kind.BAN ? "unban" : "unmute", actor, p.target, p.targetName, "", "#" + p.id);
         Sync.staffChanged();
         return null;
+    }
+
+    /** Убрать из списка игры и прежние UUID перенесённого игрока: его бан остался и под ними. */
+    private static void pardon(MinecraftServer server, UUID target) {
+        UserBanList bans = server.getPlayerList().getBans();
+        bans.remove(new GameProfile(target, ""));
+        for (UUID old : works.repka.ryshelm.data.PlayerCarry.before(Helm.data(), target)) bans.remove(new GameProfile(old, ""));
     }
 
     /** Снять действующее наказание вида у игрока. */
@@ -242,7 +249,7 @@ public final class Punish {
                 GameProfile gp = new GameProfile(target, Helm.data().name(target));
                 if (server.getPlayerList().getBans().isBanned(gp)) {
                     if (actor != null && !HelmPerms.BAN.test(actor)) return Texts.t(actor, "msg.punish.no_unban");
-                    server.getPlayerList().getBans().remove(gp);
+                    pardon(server, target);
                     Helm.log("unban", actor, target, gp.getName(), Said.NONE, Said.of("log.game_ban"));
                     return null;
                 }

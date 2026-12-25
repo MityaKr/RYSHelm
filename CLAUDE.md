@@ -21,6 +21,7 @@
 * `server.Chat`: мут (чат и команды сообщений), чат персонала, строки чата для жалоб. Слушатель стоит первым (`HIGHEST`): каналы RYSTeams тоже идут через `ServerChatEvent`.
 * `server.Gate`: правила при входе и новичок. До принятия правил свободны только `Chat.rulesFree` (из `/rys` это `rules` и `admin kickme`) и `Requests.RULES_FREE`. `server.Reports`: жалобы. `server.Sync` и `Views`: что уходит клиенту, окно подписывается на вкладку.
 * `server.AdminMigration` и `AdminImport`: шаг переезда `admin` (порядок 60) из `world/ftbessentials`.
+* `server.HelmMove` (0.2.25): перенос игрока на новый UUID, поставщик и слушатель `player.PlayerMoves` ядра (запись `player_move` в журнал одна, из `onMoved`); само сложение сведений в `data.PlayerCarry` без игры. Новое поле с UUID игрока в `HelmData` дописывать в `PlayerCarry.move` и `trace`. Бан остаётся в списке игры и под старым UUID, `HelmData.moved` помнит прежние UUID, снимает бан со всех `Punish.pardon`.
 * Раздел 9 плана: `server.Kits` наборы (`world/ryshelm/kits.json`, пауза `logic.KitRule`), `logic.SpamGuard` антиспам, `server.Whitelist` белый список игры окном, `server.Afk` «отошёл» и выход по простою.
 * `network.HelmNet`: два канала, необязательные (клиент без мода заходит на сервер с ним и наоборот).
 * `client.ServerScreen`: окно рисуется целиком каждый кадр, нажимаемые места в `Kit.Hits`. `ReportsPane` вкладка «Жалобы» и форма жалобы, `RulesScreen` правила при входе, `ClientEntry` клавиша, кнопка панели, действия колеса.

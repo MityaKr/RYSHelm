@@ -29,6 +29,8 @@ public final class HelmData {
     public Map<UUID, Spot> spectating = new LinkedHashMap<>();
     /** Уведомления игрокам вне сети, уходят при входе. */
     public Map<UUID, List<String>> mail = new LinkedHashMap<>();
+    /** Перенесённые игроки: прежний UUID → нынешний (0.2.25, {@code PlayerCarry}). Снятие бана касается и прежних. */
+    public Map<UUID, UUID> moved = new LinkedHashMap<>();
     public long nextId = 1;
 
     // индекс наказаний по игроку и номеру (разбор логики 19.11, п. 3): в файл не пишется, строится заново, когда список вырос
@@ -50,6 +52,11 @@ public final class HelmData {
         byId = ids;
         indexedList = punishments;
         indexedSize = punishments.size();
+    }
+
+    /** У наказаний сменился игрок: индекс построится заново. */
+    void reindex() {
+        indexedSize = -1;
     }
 
     /** Все наказания игрока в порядке выдачи (живой список индекса, не менять). */
@@ -238,6 +245,8 @@ public final class HelmData {
         public long firstSeen, lastSeen;
         /** Наиграно на момент последнего выхода, мс. */
         public long played;
+        /** Наиграно под прежним UUID, мс (0.2.25): статистика игры могла не переехать, а новичком он уже не стал. */
+        public long playedBefore;
         public @Nullable Spot lastPos;
         /** Версия принятых правил и когда. */
         public String rules = "";

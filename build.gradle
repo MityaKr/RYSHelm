@@ -102,6 +102,8 @@ dependencies {
     autotestImplementation "works.repka.ryscore:ryscore-neoforge:${ryscore_version}"
 
     testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+    // проверки контрактов ядра без сервера, в jar мода не идёт
+    testImplementation "works.repka.ryscore:ryscore-testkit:${ryscore_version}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

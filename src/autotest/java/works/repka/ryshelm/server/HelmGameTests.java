@@ -155,6 +155,36 @@ public final class HelmGameTests {
         h.succeed();
     }
 
+    /** Перенос на новый UUID командой ядра: бан держится под обоими UUID с прежним сроком, снятие снимает оба, в журнале оператор. */
+    @GameTest(template = "empty", batch = "helm_move")
+    public static void moveKeepsBan(GameTestHelper h) {
+        ServerPlayer op = operator(h);
+        MinecraftServer s = op.server;
+        GameProfile from = new GameProfile(java.util.UUID.randomUUID(), "Old_uuid"), to = new GameProfile(java.util.UUID.randomUUID(), "New_uuid");
+        UserBanList bans = s.getPlayerList().getBans();
+        Helm.data().player(from.getId(), from.getName()).kits.put("start", 5L);
+        Helm.data().player(to.getId(), to.getName());
+        h.assertTrue(Punish.give(s, op, from.getId(), from.getName(), Kind.BAN, 7 * Term.DAY, 0, "test", true) == null, "banned");
+        Date until = bans.get(from).getExpires();
+        s.getCommands().performPrefixedCommand(op.createCommandSourceStack(), "rys player move " + from.getId() + " " + to.getId());
+        h.assertFalse(bans.isBanned(to), "the preview changes nothing");
+        s.getCommands().performPrefixedCommand(op.createCommandSourceStack(), "rys player confirm");
+        h.assertTrue(bans.isBanned(from) && bans.isBanned(to), "banned under both");
+        h.assertValueEqual(bans.get(to).getExpires(), until, "same term");
+        long now = System.currentTimeMillis();
+        h.assertTrue(Helm.data().active(to.getId(), Kind.BAN, now) != null && Helm.data().history(from.getId()).isEmpty(), "history");
+        h.assertValueEqual(Helm.data().players.get(to.getId()).kits.get("start"), 5L, "kit cooldown");
+        h.assertFalse(Helm.data().players.containsKey(from.getId()), "nothing left with the old one");
+        var lines = Helm.journal().query(e -> "player_move".equals(e.type) && to.getId().equals(e.p), 10);
+        h.assertTrue(lines.size() == 1 && op.getUUID().equals(lines.get(0).a) && lines.get(0).d.contains(from.getId().toString()), "journal");
+        s.getCommands().performPrefixedCommand(op.createCommandSourceStack(), "rys player move " + from.getId() + " " + to.getId());
+        s.getCommands().performPrefixedCommand(op.createCommandSourceStack(), "rys player confirm");
+        h.assertValueEqual(Helm.journal().query(e -> "player_move".equals(e.type) && to.getId().equals(e.p), 10).size(), 1, "repeat does nothing");
+        h.assertTrue(Punish.lift(s, op, to.getId(), Kind.BAN) == null && !bans.isBanned(to) && !bans.isBanned(from), "lifted under both");
+        leave(op);
+        h.succeed();
+    }
+
     /** Остановка сервера: место и время тех, кто в сети, записаны. */
     @GameTest(template = "empty", batch = "helm_stop")
     public static void stopRemembersWhoIsOnline(GameTestHelper h) {

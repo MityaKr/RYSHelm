@@ -30,7 +30,9 @@ public final class Gate {
     /** Новичок: первые N часов игры, если оператор включил (по умолчанию выключено). */
     public static boolean newbie(ServerPlayer p) {
         int hours = Helm.settings().newbieHours;
-        return hours > 0 && Helm.played(p) < hours * Term.HOUR;
+        if (hours <= 0 || Helm.played(p) >= hours * Term.HOUR) return false;
+        HelmData.PlayerInfo info = Helm.data().players.get(p.getUUID());
+        return info == null || info.playedBefore < hours * Term.HOUR;
     }
 
     static boolean needs(HelmData.PlayerInfo info) {

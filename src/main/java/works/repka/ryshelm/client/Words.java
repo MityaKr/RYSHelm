@@ -118,7 +118,7 @@ final class Words {
             case "whitelist" -> "LIST";
             case "afk_kick" -> "CLOCK";
             case "report", "report_take", "report_close" -> "FLAG";
-            case "join_banned" -> "USER";
+            case "join_banned", "player_move" -> "USER";
             default -> "INFO";
         });
     }
