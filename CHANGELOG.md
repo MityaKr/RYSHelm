@@ -1,5 +1,10 @@
 # RYSHelm: история версий
 
+## 0.2.24 (25.12.2026)
+
+- Модератор снова может укоротить свой бан, если прямо перед ним оператор снял прежний. Мод отличает снятое наказание от заменённого по номеру, а не по времени.
+- EN: A moderator can shorten their own ban again when an operator lifted the previous one right before it. A lifted punishment and a replaced one are now told apart by id, not by time.
+
 ## 0.2.23 (25.12.2026)
 
 - Длина всего, что приходит из окна, проверяется на сервере: слишком длинная причина наказания обрезается до 300 знаков и не ломает журнал.

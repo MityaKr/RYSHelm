@@ -60,6 +60,21 @@ class PunishRulesTest {
         assertFalse(Punish.overOthers(d, mod, own, NOW + 101), "снятое раньше новому не мешает");
     }
 
+    /** Снятое и выданное новое в одну миллисекунду: это не замена. Замена с номером держит, у старых записей номера нет. */
+    @Test
+    void liftedInTheSameMillisecondIsNotReplaced() {
+        HelmData d = with(Kind.MUTE, op, NOW + 7 * Term.DAY);
+        HelmData.Punishment theirs = d.punishments.get(0);
+        theirs.revoked = NOW;
+        HelmData.Punishment own = add(d, NOW + Term.DAY, NOW);
+        assertTrue(Punish.overOthers(d, mod, own, NOW + 1), "старая запись: связь по времени");
+        theirs.replacedBy = HelmData.LIFTED;
+        assertFalse(Punish.overOthers(d, mod, own, NOW + 1), "снято");
+        assertFalse(Punish.softens(d, mod, player, Kind.MUTE, NOW + Term.HOUR, NOW + 1), "свой можно укоротить");
+        theirs.replacedBy = own.id;
+        assertTrue(Punish.overOthers(d, mod, own, NOW + 1), "заменено");
+    }
+
     HelmData.Punishment extend(HelmData d, long expires, long at) {
         d.punishments.get(d.punishments.size() - 1).revoked = at;
         return add(d, expires, at);

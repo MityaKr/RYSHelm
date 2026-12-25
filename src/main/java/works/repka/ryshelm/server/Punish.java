@@ -69,6 +69,7 @@ public final class Punish {
             if (old != null) {
                 old.revoked = now;
                 old.revokedBy = p.byName;
+                old.replacedBy = p.id;
             }
         }
         data.punishments.add(p);
@@ -142,6 +143,8 @@ public final class Punish {
         for (int i = data.punishments.size() - 1; i >= 0; i--) {
             HelmData.Punishment x = data.punishments.get(i);
             if (x == cur || x.kind != p.kind || x.revoked == 0 || x.revoked != cur.created || !p.target.equals(x.target)) continue;
+            // у записей до 0.2.24 номера нет, их связывает только время
+            if (x.replacedBy != 0 && x.replacedBy != cur.id) continue;
             out.add(x);
             cur = x;
         }
@@ -221,6 +224,7 @@ public final class Punish {
         if (p.kind == Kind.BAN && actor != null && !HelmPerms.BAN.test(actor) && foreign(server, p.target, p) != null) return Texts.t(actor, "msg.punish.revoke_who");
         p.revoked = System.currentTimeMillis();
         p.revokedBy = actor == null ? Helm.CONSOLE : actor.getGameProfile().getName();
+        p.replacedBy = HelmData.LIFTED;
         Helm.dirty();
         if (p.kind == Kind.BAN) server.getPlayerList().getBans().remove(new GameProfile(p.target, p.targetName));
         if (p.kind == Kind.MUTE) Helm.mail(p.target, "unmute|");

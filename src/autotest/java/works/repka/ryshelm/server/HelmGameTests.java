@@ -91,7 +91,8 @@ public final class HelmGameTests {
         h.assertTrue(Punish.give(op.server, mod, gp.getId(), gp.getName(), Kind.BAN, Term.MINUTE, 0, "", true) != null, "shorter ban over operator's");
         h.assertTrue(Punish.lift(op.server, op, gp.getId(), Kind.BAN) == null, "operator lifts again");
         h.assertTrue(Punish.give(op.server, mod, gp.getId(), gp.getName(), Kind.BAN, Term.HOUR, 0, "", true) == null, "own ban");
-        h.assertTrue(Punish.give(op.server, mod, gp.getId(), gp.getName(), Kind.BAN, Term.MINUTE, 0, "", true) == null, "own ban made shorter");
+        String why = Punish.give(op.server, mod, gp.getId(), gp.getName(), Kind.BAN, Term.MINUTE, 0, "", true);
+        h.assertTrue(why == null, "own ban made shorter: " + why);
         h.assertTrue(Punish.lift(op.server, mod, gp.getId(), Kind.BAN) == null && !bans.isBanned(gp), "own ban lifted");
         leave(op, mod);
         h.succeed();

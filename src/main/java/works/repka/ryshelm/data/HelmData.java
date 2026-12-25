@@ -149,6 +149,9 @@ public final class HelmData {
         return out;
     }
 
+    /** {@link Punishment#replacedBy}: наказание сняли, а не заменили новым. */
+    public static final long LIFTED = -1;
+
     /** Наказание: предупреждение, заглушить, выгнать, бан. */
     public static final class Punishment {
         public long id;
@@ -169,6 +172,8 @@ public final class HelmData {
         /** Когда сняли, 0 не снимали. */
         public long revoked;
         public String revokedBy = "";
+        /** Номер наказания, которое заменило это (0.2.24); {@link #LIFTED} снято, 0 у старых записей. */
+        public long replacedBy;
 
         public boolean active(long now) {
             if (revoked > 0) return false;
