@@ -232,6 +232,12 @@ public final class ServerScreen extends KeyedScreen {
         request();
     }
 
+    /** Уведомлениям низ левой колонки (ядро 1.33): в шапке они закрывали вкладки. */
+    @Override
+    protected int @Nullable [] noticeArea() {
+        return works.repka.ryshelm.logic.NoticeRoom.of(px, py, H, tab.id);
+    }
+
     private void panel(GuiGraphics g) {
         if (t.beveled()) {
             t.panel(g, px, py, W, H);
