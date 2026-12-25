@@ -1,5 +1,10 @@
 # RYSHelm: история версий
 
+## 0.2.26 (25.12.2026)
+
+- Перенос игрока: бан из списка игры теперь переносит само ядро (нужен RYSCore 1.34.2), поэтому сбой в данных «Сервера» его не снимет. Снятие бана по-прежнему снимает оба, даже если об игроке ничего не было записано.
+- EN: Moving a player: the game ban is now carried by the core itself (needs RYSCore 1.34.2), so a failure in RYSHelm data never lifts it. Lifting a ban still lifts both, even if nothing was recorded about the player.
+
 ## 0.2.25 (25.12.2026)
 
 - Перенос игрока на новый UUID (`/rys player move`, нужен RYSCore 1.34.1): переезжают роль модератора, наказания с историей, заметки, жалобы, принятые правила, наигранное время, паузы наборов и заморозка. Если под новым UUID уже что-то записано, всё складывается.

@@ -74,6 +74,11 @@ public final class PlayerCarry {
         for (HelmData.Spot s : d.spectating.values()) if (from.equals(s.target)) s.target = to;
         List<String> mail = d.mail.remove(from);
         if (mail != null) d.mail.computeIfAbsent(to, k -> new ArrayList<>()).addAll(mail);
+        link(d, from, to);
+    }
+
+    /** Запомнить прежний UUID: бан под ним остаётся, и снятие должно найти оба. */
+    public static void link(HelmData d, UUID from, UUID to) {
         // кто уже переехал к старому, теперь тоже у нового; вернулся на прежний UUID: сам себе он не прежний
         d.moved.replaceAll((k, v) -> v.equals(from) ? to : v);
         d.moved.remove(to);

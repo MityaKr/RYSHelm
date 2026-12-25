@@ -565,8 +565,6 @@
   "ryshelm.log.player_move.others": "also moved: %s",
   "ryshelm.log.player_move.left": "not fully moved: %s",
   "ryshelm.move.name": "Server",
-  "ryshelm.move.ban": "ban until %s",
-  "ryshelm.move.ban.forever": "permanent ban",
   "ryshelm.move.moderator": "moderator",
   "ryshelm.move.punishments": "punishments: %s",
   "ryshelm.move.notes": "notes: %s",

@@ -26,6 +26,8 @@ class HelmMoveJournalTest {
     final HelmData data = new HelmData();
     /** Сосед: переносит всегда или падает. */
     boolean neighbourFails;
+    /** Ядро перенесло бан из списка игры. */
+    boolean banned;
 
     @BeforeEach
     void open() throws Exception {
@@ -40,6 +42,26 @@ class HelmMoveJournalTest {
                 return null;
             }
         });
+    }
+
+    /** Своих записей об игроке нет, а бан был: снятие потом должно найти оба UUID. */
+    @Test
+    void gameBanLinksBothUuids() {
+        PlayerMoves.register(new PlayerMoves.Provider() {
+            @Override public String modId() { return "minecraft"; }
+            @Override public String id() { return "minecraft:bans"; }
+            @Override public PlayerMoves.Findings preview(PlayerMoves.Context c) {
+                return banned ? PlayerMoves.Findings.found(Component.literal("x")) : PlayerMoves.Findings.nothing();
+            }
+            @Override public PlayerMoves.Report move(PlayerMoves.Context c) { return null; }
+        });
+        run(op, "Dev");
+        assertTrue(data.moved.isEmpty());
+        banned = true;
+        List<Journal.Entry> lines = run(op, "Dev");
+        banned = false;
+        assertEquals("ещё переехало: bans, neighbour", lines.get(0).n);
+        assertEquals(List.of(a), works.repka.ryshelm.data.PlayerCarry.before(data, b));
     }
 
     @AfterEach

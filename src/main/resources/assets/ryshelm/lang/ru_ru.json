@@ -565,8 +565,6 @@
   "ryshelm.log.player_move.others": "ещё переехало: %s",
   "ryshelm.log.player_move.left": "не переехало полностью: %s",
   "ryshelm.move.name": "Сервер",
-  "ryshelm.move.ban": "бан до %s",
-  "ryshelm.move.ban.forever": "бан навсегда",
   "ryshelm.move.moderator": "модератор",
   "ryshelm.move.punishments": "наказаний: %s",
   "ryshelm.move.notes": "заметок: %s",
