@@ -155,6 +155,50 @@ public final class HelmGameTests {
         h.succeed();
     }
 
+    /** Наказания после переноса: новый бан и заглушение действуют под обоими UUID, снятие по любому из них снимает с обоих. */
+    @GameTest(template = "empty", batch = "helm_move_after")
+    public static void punishmentsAfterMoveReachOldUuid(GameTestHelper h) {
+        ServerPlayer op = operator(h), old = player(h), mod = moderator(h);
+        MinecraftServer s = op.server;
+        GameProfile from = old.getGameProfile(), to = new GameProfile(java.util.UUID.randomUUID(), "New_after");
+        UserBanList bans = s.getPlayerList().getBans();
+        HelmData data = Helm.data();
+        data.player(to.getId(), to.getName());
+        works.repka.ryshelm.data.PlayerCarry.move(data, from.getId(), to.getId(), to.getName(), "test", System.currentTimeMillis());
+
+        // заглушён новый, пишет старый: чат сервера идёт через то же событие, что и у игрока
+        h.assertTrue(chat(old), "not muted yet");
+        h.assertTrue(Punish.give(s, op, to.getId(), to.getName(), Kind.MUTE, Term.HOUR, 0, "", true) == null, "mute");
+        h.assertFalse(chat(old), "muted under the old uuid");
+        h.assertTrue(Punish.lift(s, op, from.getId(), Kind.MUTE) == null, "unmute by the old name");
+        h.assertTrue(chat(old) && Punish.muted(to.getId()) == null, "unmuted under both");
+        h.assertTrue(Punish.give(s, op, from.getId(), from.getName(), Kind.MUTE, Term.HOUR, 0, "", true) == null, "mute by the old name");
+        h.assertTrue(data.active(to.getId(), Kind.MUTE, System.currentTimeMillis()) != null && !chat(old), "one record, both muted");
+        h.assertTrue(Punish.lift(s, op, to.getId(), Kind.MUTE) == null && chat(old), "unmute by the new name");
+
+        // бан нового отключает и вошедшего под старым
+        h.assertTrue(Punish.give(s, op, to.getId(), to.getName(), Kind.BAN, 7 * Term.DAY, 0, "", true) == null, "ban");
+        h.assertTrue(bans.isBanned(from) && bans.isBanned(to), "banned under both");
+        h.assertValueEqual(bans.get(from).getExpires(), bans.get(to).getExpires(), "same term");
+        h.assertTrue(Punish.give(s, mod, from.getId(), from.getName(), Kind.BAN, Term.HOUR, 0, "", true) != null, "a moderator cannot shorten it by the old name");
+        h.assertTrue(Punish.lift(s, mod, from.getId(), Kind.BAN) != null && bans.isBanned(to), "nor lift");
+        h.assertTrue(Punish.lift(s, op, from.getId(), Kind.BAN) == null && !bans.isBanned(from) && !bans.isBanned(to), "lifted by the old name");
+        h.assertTrue(Punish.give(s, op, from.getId(), from.getName(), Kind.BAN, Term.FOREVER, 0, "", true) == null && bans.isBanned(to), "ban by the old name");
+        h.assertTrue(Punish.lift(s, op, to.getId(), Kind.BAN) == null && !bans.isBanned(from) && !bans.isBanned(to), "lifted by the new name");
+        data.moderators.put(to.getId(), to.getName());
+        Roles.invalidateAll();
+        h.assertTrue(Punish.give(s, mod, from.getId(), from.getName(), Kind.MUTE, Term.HOUR, 0, "", true) != null, "the old name does not get around the role");
+        data.moderators.remove(to.getId());
+        leave(op, mod, old);
+        h.succeed();
+    }
+
+    /** Прошло ли сообщение игрока в чат. */
+    private static boolean chat(ServerPlayer p) {
+        var e = new net.neoforged.neoforge.event.ServerChatEvent(p, "hi", net.minecraft.network.chat.Component.literal("hi"));
+        return !net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(e).isCanceled();
+    }
+
     /** Перенос на новый UUID командой ядра: бан держится под обоими UUID с прежним сроком, снятие снимает оба, в журнале оператор. */
     @GameTest(template = "empty", batch = "helm_move")
     public static void moveKeepsBan(GameTestHelper h) {

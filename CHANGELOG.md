@@ -1,5 +1,17 @@
 # RYSHelm: история версий
 
+## 0.2.28 (25.12.2026)
+
+- Новый бан или заглушение перенесённого игрока действует и под его прежними UUID: зайти или писать со старого больше не выйдет. Неважно, какой из ников назвать в команде.
+- Снятие бана и заглушения снимает их со всех UUID игрока. В окне и карточке наказание видно под любым из них.
+- EN: A new ban or mute of a moved player holds under their former UUIDs too: the old one can no longer join or write. Either name works in the command.
+- EN: Lifting a ban or a mute lifts it for all UUIDs of the player. The window and the player card show it under any of them.
+
+## 0.2.27 (25.12.2026)
+
+- Бан перенесённого игрока снимается и по его прежнему нику. Раньше команда писала «бан снят», а под новым UUID он оставался.
+- EN: The ban of a moved player can be lifted by the old name too. Before, the command said the ban was lifted while the new UUID stayed banned.
+
 ## 0.2.26 (25.12.2026)
 
 - Перенос игрока: бан из списка игры теперь переносит само ядро (нужен RYSCore 1.34.2), поэтому сбой в данных «Сервера» его не снимет. Снятие бана по-прежнему снимает оба, даже если об игроке ничего не было записано.

@@ -2,10 +2,12 @@ package works.repka.ryshelm.server;
 
 import com.mojang.authlib.GameProfile;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.server.players.UserBanList;
 import net.minecraft.server.players.UserBanListEntry;
 import org.jetbrains.annotations.Nullable;
@@ -13,6 +15,7 @@ import works.repka.ryscore.perm.Perms;
 import works.repka.ryscore.perm.Roles;
 import works.repka.ryshelm.HelmPerms;
 import works.repka.ryshelm.data.HelmData;
+import works.repka.ryshelm.data.PlayerCarry;
 import works.repka.ryshelm.logic.Kind;
 import works.repka.ryshelm.logic.Lang;
 import works.repka.ryshelm.logic.Limits;
@@ -38,7 +41,8 @@ public final class Punish {
     }
 
     /**
-     * Выдать наказание.
+     * Выдать наказание. Заглушение и бан перенесённого игрока действуют под всеми его UUID (0.2.28), под каким бы его ни назвали:
+     * запись одна, у нынешнего.
      * @param actor  модератор или null (консоль)
      * @param millis срок для заглушить и бана, {@link Term#FOREVER} навсегда
      * @return null при успехе, иначе причина отказа для персонала
@@ -47,10 +51,16 @@ public final class Punish {
                                         int rule, String reason, boolean shown) {
         String why = allowed(server, actor, target, kind, millis);
         if (why != null) return why;
+        HelmData data = Helm.data();
         ServerPlayer online = server.getPlayerList().getPlayer(target);
         if (kind == Kind.KICK && online == null) return Texts.t(actor, "msg.offline", targetName);
+        List<UUID> ids = kind.timed() ? PlayerCarry.all(data, target) : List.of(target);
+        if (!ids.get(0).equals(target)) {
+            target = ids.get(0);
+            if (data.players.containsKey(target)) targetName = data.name(target);
+        }
+        for (UUID id : ids) if (online == null) online = server.getPlayerList().getPlayer(id);
         long now = System.currentTimeMillis();
-        HelmData data = Helm.data();
         HelmData.Punishment p = new HelmData.Punishment();
         p.id = data.id();
         p.kind = kind;
@@ -80,34 +90,56 @@ public final class Punish {
         String told = told(lang, p);
         switch (kind) {
             case WARN -> Helm.mail(target, "warn|" + told);
-            case MUTE -> Helm.mail(target, "mute|" + told);
+            case MUTE -> mail(server, ids, "mute|" + told);
             case KICK -> online.connection.disconnect(Texts.c(online, "msg.kicked").append(shown && !p.reason.isEmpty() ? ": " + p.reason : "")
                 .append(p.rule > 0 ? "\n" + Helm.rules().ref(lang, p.rule) : ""));
             case BAN -> {
                 UserBanList bans = server.getPlayerList().getBans();
-                GameProfile gp = new GameProfile(target, targetName);
-                bans.add(new UserBanListEntry(gp, new Date(now), actor == null ? "Server" : p.byName, p.expires == 0 ? null : new Date(p.expires), shown ? banReason(lang, p) : lang.t("ryshelm.msg.ban")));
-                if (online != null) online.connection.disconnect(banText(online, p));
+                for (UUID id : ids) {
+                    GameProfile gp = new GameProfile(id, id.equals(target) ? targetName : oldName(server, id, targetName));
+                    bans.add(new UserBanListEntry(gp, new Date(now), actor == null ? "Server" : p.byName, p.expires == 0 ? null : new Date(p.expires), shown ? banReason(lang, p) : lang.t("ryshelm.msg.ban")));
+                    ServerPlayer here = server.getPlayerList().getPlayer(id);
+                    if (here != null) here.connection.disconnect(banText(here, p));
+                }
             }
         }
         Sync.staffChanged();
         return null;
     }
 
+    /** Ник прежнего UUID для списка игры: после переноса данных о нём у мода нет, помнит кеш игры. */
+    private static String oldName(MinecraftServer server, UUID id, String fallback) {
+        GameProfileCache cache = server.getProfileCache();
+        return cache == null ? fallback : cache.get(id).map(GameProfile::getName).filter(n -> !n.isEmpty()).orElse(fallback);
+    }
+
+    /** Сообщение о заглушении: нынешнему UUID всегда (вне сети подождёт входа), прежним только тем, кто сейчас в игре. */
+    private static void mail(MinecraftServer server, List<UUID> ids, String text) {
+        Helm.mail(ids.get(0), text);
+        for (UUID id : ids.subList(1, ids.size())) {
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p != null) Sync.mail(p, text);
+        }
+    }
+
     /** Кто может выдать: право на вид, потолок срока, нельзя наказать себя и равного или старшего по роли. */
     public static @Nullable String allowed(MinecraftServer server, @Nullable ServerPlayer actor, UUID target, Kind kind, long millis) {
         if (actor == null) return null;
-        if (actor.getUUID().equals(target)) return Texts.t(actor, "msg.punish.self");
+        List<UUID> ids = PlayerCarry.all(Helm.data(), target);
+        if (ids.contains(actor.getUUID())) return Texts.t(actor, "msg.punish.self");
         boolean operator = Roles.atLeast(actor, Roles.OPERATOR);
         if (!node(kind, millis).test(actor)) return Texts.t(actor, "msg.no_perm", node(kind, millis).id());
-        if (!outranks(server, actor, target)) return Texts.t(actor, "msg.punish.staff");
+        for (UUID id : ids) if (!outranks(server, actor, id)) return Texts.t(actor, "msg.punish.staff");
         String cap = Helm.settings().caps().check(Texts.lang(actor), operator, HelmPerms.BAN.test(actor), kind, millis);
         if (cap != null || operator || !kind.timed()) return cap;
         long now = System.currentTimeMillis(), end = millis == Term.FOREVER ? 0 : now + millis;
-        if (softens(Helm.data(), actor.getUUID(), target, kind, end, now)) return Texts.t(actor, "msg.punish.stricter");
+        if (softens(Helm.data(), actor.getUUID(), ids.get(0), kind, end, now)) return Texts.t(actor, "msg.punish.stricter");
         if (kind == Kind.BAN && !HelmPerms.BAN.test(actor)) {
-            UserBanListEntry game = foreign(server, target, Helm.data().active(target, kind, now));
-            if (game != null && softer(end, game.getExpires() == null ? 0 : game.getExpires().getTime())) return Texts.t(actor, "msg.punish.stricter");
+            HelmData.Punishment ours = Helm.data().active(ids.get(0), kind, now);
+            for (UUID id : ids) {
+                UserBanListEntry game = foreign(server, id, ours);
+                if (game != null && softer(end, game.getExpires() == null ? 0 : game.getExpires().getTime())) return Texts.t(actor, "msg.punish.stricter");
+            }
         }
         return null;
     }
@@ -221,13 +253,15 @@ public final class Punish {
         if (actor != null && !mayLift(actor, p.kind)) return Texts.t(actor, "msg.no_perm", node(p.kind, 1).id());
         if (actor != null && !Roles.atLeast(actor, Roles.OPERATOR) && !actor.getUUID().equals(p.by)) return Texts.t(actor, "msg.punish.revoke_who");
         if (actor != null && !Roles.atLeast(actor, Roles.OPERATOR) && overOthers(Helm.data(), actor.getUUID(), p, System.currentTimeMillis())) return Texts.t(actor, "msg.punish.extended");
-        if (p.kind == Kind.BAN && actor != null && !HelmPerms.BAN.test(actor) && foreign(server, p.target, p) != null) return Texts.t(actor, "msg.punish.revoke_who");
+        List<UUID> ids = PlayerCarry.all(Helm.data(), p.target);
+        if (p.kind == Kind.BAN && actor != null && !HelmPerms.BAN.test(actor))
+            for (UUID x : ids) if (foreign(server, x, p) != null) return Texts.t(actor, "msg.punish.revoke_who");
         p.revoked = System.currentTimeMillis();
         p.revokedBy = actor == null ? Helm.CONSOLE : actor.getGameProfile().getName();
         p.replacedBy = HelmData.LIFTED;
         Helm.dirty();
         if (p.kind == Kind.BAN) pardon(server, p.target);
-        if (p.kind == Kind.MUTE) Helm.mail(p.target, "unmute|");
+        if (p.kind == Kind.MUTE) mail(server, ids, "unmute|");
         Helm.log(p.kind == Kind.BAN ? "unban" : "unmute", actor, p.target, p.targetName, "", "#" + p.id);
         Sync.staffChanged();
         return null;
@@ -236,18 +270,18 @@ public final class Punish {
     /** Убрать из списка игры и прежние UUID перенесённого игрока: его бан остался и под ними. */
     private static void pardon(MinecraftServer server, UUID target) {
         UserBanList bans = server.getPlayerList().getBans();
-        bans.remove(new GameProfile(target, ""));
-        for (UUID old : works.repka.ryshelm.data.PlayerCarry.before(Helm.data(), target)) bans.remove(new GameProfile(old, ""));
+        for (UUID id : PlayerCarry.all(Helm.data(), target)) bans.remove(new GameProfile(id, ""));
     }
 
     /** Снять действующее наказание вида у игрока. */
     public static @Nullable String lift(MinecraftServer server, @Nullable ServerPlayer actor, UUID target, Kind kind) {
-        HelmData.Punishment p = Helm.data().active(target, kind, System.currentTimeMillis());
+        HelmData.Punishment p = PlayerCarry.active(Helm.data(), target, kind, System.currentTimeMillis());
         if (p == null) {
             // бан, данный командой игры или другим модом, снимается и так: список игры главный
             if (kind == Kind.BAN) {
                 GameProfile gp = new GameProfile(target, Helm.data().name(target));
-                if (server.getPlayerList().getBans().isBanned(gp)) {
+                UserBanList bans = server.getPlayerList().getBans();
+                if (PlayerCarry.all(Helm.data(), target).stream().anyMatch(id -> bans.isBanned(new GameProfile(id, "")))) {
                     if (actor != null && !HelmPerms.BAN.test(actor)) return Texts.t(actor, "msg.punish.no_unban");
                     pardon(server, target);
                     Helm.log("unban", actor, target, gp.getName(), Said.NONE, Said.of("log.game_ban"));
@@ -259,8 +293,8 @@ public final class Punish {
         return revoke(server, actor, p.id);
     }
 
-    /** Действующее заглушение игрока или null. */
+    /** Действующее заглушение игрока или null; у перенесённого одно на все его UUID. */
     public static @Nullable HelmData.Punishment muted(UUID id) {
-        return Helm.data().active(id, Kind.MUTE, System.currentTimeMillis());
+        return PlayerCarry.active(Helm.data(), id, Kind.MUTE, System.currentTimeMillis());
     }
 }

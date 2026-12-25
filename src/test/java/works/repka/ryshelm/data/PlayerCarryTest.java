@@ -45,6 +45,39 @@ class PlayerCarryTest {
     }
 
     @Test
+    void oldNameFindsThePunishmentThatMoved() {
+        HelmData.Punishment ban = HelmDataTest.p(d, a, Kind.BAN, NOW, NOW + Term.DAY);
+        assertNull(PlayerCarry.active(d, b, Kind.BAN, NOW), "до переноса это разные люди");
+        move();
+        assertNull(d.active(a, Kind.BAN, NOW));
+        assertSame(ban, PlayerCarry.active(d, a, Kind.BAN, NOW));
+        assertNull(PlayerCarry.active(d, a, Kind.MUTE, NOW));
+        assertNull(PlayerCarry.active(d, a, Kind.BAN, NOW + 2 * Term.DAY), "срок вышел");
+        PlayerCarry.move(d, b, other, "Third", "Dev", NOW);
+        assertSame(ban, PlayerCarry.active(d, a, Kind.BAN, NOW), "второй переезд не теряет след");
+    }
+
+    @Test
+    void onePersonUnderAllUuids() {
+        assertEquals(List.of(a), PlayerCarry.all(d, a), "без переноса только он сам");
+        move();
+        PlayerCarry.move(d, b, other, "Third", "Dev", NOW);
+        for (UUID id : List.of(a, b, other)) {
+            assertEquals(other, PlayerCarry.current(d, id));
+            assertEquals(other, PlayerCarry.all(d, id).get(0), "нынешний первым");
+            assertEquals(java.util.Set.of(a, b, other), java.util.Set.copyOf(PlayerCarry.all(d, id)));
+        }
+        HelmData.Punishment mute = HelmDataTest.p(d, other, Kind.MUTE, NOW, NOW + Term.HOUR);
+        assertSame(mute, PlayerCarry.active(d, a, Kind.MUTE, NOW), "новое заглушение видно и под самым старым UUID");
+        HelmData.Punishment own = HelmDataTest.p(d, a, Kind.MUTE, NOW, NOW + Term.DAY);
+        assertSame(own, PlayerCarry.active(d, a, Kind.MUTE, NOW), "своя запись главнее");
+        assertSame(mute, PlayerCarry.active(d, b, Kind.MUTE, NOW));
+        PlayerCarry.move(d, other, a, "Old", "Dev", NOW);
+        assertEquals(a, PlayerCarry.current(d, other), "вернулся на первый UUID");
+        assertEquals(a, PlayerCarry.current(d, a));
+    }
+
+    @Test
     void strictestOfTwoActiveStays() {
         HelmData.Punishment forever = HelmDataTest.p(d, a, Kind.BAN, NOW - Term.DAY, 0);
         HelmData.Punishment day = HelmDataTest.p(d, b, Kind.BAN, NOW - Term.HOUR, NOW + Term.DAY);

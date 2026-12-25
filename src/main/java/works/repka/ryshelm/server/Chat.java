@@ -127,7 +127,7 @@ public final class Chat {
             case STRIKE -> {
                 if (s.spamMuteMinutes > 0) {
                     Punish.give(p.server, null, p.getUUID(), p.getGameProfile().getName(), works.repka.ryshelm.logic.Kind.MUTE, s.spamMuteMinutes * Term.MINUTE, 0, Texts.t(p, "msg.spam.who"), true);
-                    var last = Helm.data().active(p.getUUID(), works.repka.ryshelm.logic.Kind.MUTE, System.currentTimeMillis());
+                    var last = Punish.muted(p.getUUID());
                     if (last != null) last.byName = Texts.t(p, "msg.spam.who");
                 } else {
                     Sync.notice(p, "spam", "row", "CHAT", Texts.t(p, "msg.spam.hold"), "", true);

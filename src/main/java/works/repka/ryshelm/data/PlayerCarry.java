@@ -126,6 +126,28 @@ public final class PlayerCarry {
         b.lastReport = Math.max(a.lastReport, b.lastReport);
     }
 
+    /** Нынешний UUID игрока: у перенесённого новый, у остальных он сам. */
+    public static UUID current(HelmData d, UUID id) {
+        return d.moved == null ? id : d.moved.getOrDefault(id, id);
+    }
+
+    /** Все UUID одного человека (0.2.28): нынешний первым, за ним прежние. Бан, заглушение и их снятие касаются всех. */
+    public static List<UUID> all(HelmData d, UUID id) {
+        UUID now = current(d, id);
+        List<UUID> out = before(d, now);
+        out.add(0, now);
+        return out;
+    }
+
+    /**
+     * Действующее наказание человека, под каким бы его UUID ни спросили: после переноса запись лежит у нового. Своя запись
+     * у прежнего UUID (её мог оставить переезд с FTB) главнее.
+     */
+    public static @Nullable HelmData.Punishment active(HelmData d, UUID id, Kind kind, long now) {
+        HelmData.Punishment own = d.active(id, kind, now);
+        return own != null ? own : d.active(current(d, id), kind, now);
+    }
+
     /** Прежние UUID этого игрока: бан и его снятие касаются и их. */
     public static List<UUID> before(HelmData d, @Nullable UUID id) {
         List<UUID> out = new ArrayList<>();

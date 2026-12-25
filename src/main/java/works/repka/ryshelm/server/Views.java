@@ -23,6 +23,7 @@ import works.repka.ryscore.team.TeamsApi;
 import works.repka.ryshelm.HelmPerms;
 import works.repka.ryshelm.data.HelmData;
 import works.repka.ryshelm.data.Journal;
+import works.repka.ryshelm.data.PlayerCarry;
 import works.repka.ryshelm.logic.Kind;
 import works.repka.ryshelm.logic.Term;
 
@@ -93,7 +94,7 @@ final class Views {
                     if (info.name != null && info.name.toLowerCase(java.util.Locale.ROOT).contains(q)) offline.add(info);
                     continue;
                 }
-                if (openReports.containsKey(info.id) || data.active(info.id, Kind.MUTE, now) != null || data.active(info.id, Kind.BAN, now) != null) ids.add(info.id);
+                if (openReports.containsKey(info.id) || PlayerCarry.active(data, info.id, Kind.MUTE, now) != null || PlayerCarry.active(data, info.id, Kind.BAN, now) != null) ids.add(info.id);
                 else offline.add(info);
             }
             offline.sort(Comparator.comparingLong((HelmData.PlayerInfo i) -> i.lastSeen).reversed());
@@ -129,8 +130,8 @@ final class Views {
                 r.putLong("seen", info.lastSeen);
             }
             if (staff) {
-                r.putBoolean("muted", data.active(id, Kind.MUTE, now) != null);
-                r.putBoolean("banned", data.active(id, Kind.BAN, now) != null);
+                r.putBoolean("muted", PlayerCarry.active(data, id, Kind.MUTE, now) != null);
+                r.putBoolean("banned", PlayerCarry.active(data, id, Kind.BAN, now) != null);
                 r.putBoolean("frozen", Staff.frozen(id));
                 int warns = 0;
                 for (HelmData.Punishment x : data.history(id)) if (x.kind == Kind.WARN && x.revoked == 0 && now - x.created < 30 * Term.DAY) warns++;
@@ -196,9 +197,9 @@ final class Views {
             c.putBoolean("god", Staff.god(p));
         }
         c.putBoolean("frozen", Staff.frozen(id));
-        HelmData.Punishment mute = data.active(id, Kind.MUTE, now);
+        HelmData.Punishment mute = PlayerCarry.active(data, id, Kind.MUTE, now);
         if (mute != null) c.putLong("mute", mute.id);
-        HelmData.Punishment ban = data.active(id, Kind.BAN, now);
+        HelmData.Punishment ban = PlayerCarry.active(data, id, Kind.BAN, now);
         if (ban != null) c.putLong("ban", ban.id);
         // история: наказания и жалобы на игрока, новые сверху
         List<CompoundTag> history = new ArrayList<>();
